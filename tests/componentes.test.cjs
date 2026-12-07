@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const codigo = fs.readFileSync(path.join(__dirname, '../componentes.js'), 'utf8');
 
-function iniciar({ falhar = '', pronto = true } = {}) {
-  const requisicoes = [], navegacoes = [];
+function iniciar({ falhar = '', pronto = true, semModal = false } = {}) {
+  const requisicoes = [], navegacoes = [], erros = [];
   const estado = { falhar };
   const eventosDocumento = {};
   let document;
@@ -49,6 +49,7 @@ function iniciar({ falhar = '', pronto = true } = {}) {
       fragment.appendChild(elemento('a', { href: 'index.html', class: 'logo' }));
       fragment.appendChild(elemento('img', { src: 'Assets/logo.png' }));
       fragment.appendChild(elemento('a', { href: '#', id: 'puzzleIcon' }));
+      if (semModal) return fragment;
       const modal = elemento('div', { id: 'gameModal' });
       modal.style.display = 'none';
       modal.appendChild(elemento('button', { class: 'close' }));
@@ -75,7 +76,7 @@ function iniciar({ falhar = '', pronto = true } = {}) {
   const cliqueAnterior = () => {};
   const window = { onclick: cliqueAnterior, location: { assign: url => navegacoes.push(url) } };
   const contexto = vm.createContext({
-    document, window, URL, console: { error() {} },
+    document, window, URL, console: { error: (...args) => erros.push(args) },
     async fetch(url) {
       requisicoes.push(url.href);
       const nome = url.pathname.split('/').at(-1);
@@ -85,7 +86,7 @@ function iniciar({ falhar = '', pronto = true } = {}) {
   const executar = () => vm.runInContext(codigo, contexto);
   executar();
   return {
-    estado, document, window, cliqueAnterior, menu, requisicoes, navegacoes, executar,
+    estado, document, window, cliqueAnterior, menu, requisicoes, navegacoes, erros, executar,
     obter: id => document.getElementById(id),
     carregarDOM: () => eventosDocumento.DOMContentLoaded(),
     aguardar: () => new Promise(resolve => setImmediate(resolve)),
@@ -120,6 +121,15 @@ test('falha do menu não impede rodapé e nova tentativa recupera o menu', async
   await app.menu.querySelector('button').disparar('click'); await app.aguardar();
   assert.ok(app.obter('puzzleIcon'));
   assert.equal(app.requisicoes.filter(url => url.endsWith('footer.html')).length, 1);
+});
+
+test('erro ao inicializar o modal não substitui o menu já carregado', async () => {
+  const app = iniciar({ semModal: true }); await app.aguardar();
+  assert.ok(app.obter('puzzleIcon'));
+  assert.ok(app.menu.querySelector('.logo'));
+  assert.equal(app.menu.querySelector('p'), null);
+  assert.equal(app.menu.dataset.carregado, 'true');
+  assert.equal(app.erros.length, 1);
 });
 
 test('falha do rodapé mantém o menu funcional', async () => {

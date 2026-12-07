@@ -1,54 +1,120 @@
 // controleCalendario.js
 
-// Atualiza o texto do mês/ano no cabeçalho (ex: "Agosto 2025")
-function atualizarTextoMesAno(dataAtual) {
+const nomesMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+// Limites de navegação derivados de anos.json; null enquanto não carregam (sem restrição).
+let limitesCalendario = null;
+
+// Recarrega os eventos após navegar (definida em inicializarControleCalendario).
+let recarregarEventos = () => carregarEvents();
+
+// Única fonte do texto do mês/ano no cabeçalho (ex: "Agosto de 2025") e dos selects
+function atualizarTextoMesAno(data = dataAtual) {
+  const ano = data.getFullYear();
+  const mes = data.getMonth();
+
   const mesAno = document.getElementById("mesAno");
   if (mesAno) {
-    mesAno.textContent = dataAtual.toLocaleDateString("pt-BR", {
-      month: "long",
-      year: "numeric",
-    });
+    mesAno.textContent = `${nomesMeses[mes]} de ${ano}`;
+    mesAno.style.display = "block";
   }
+
+  const selectMes = document.getElementById("selectMes");
+  const selectAno = document.getElementById("selectAno");
+  if (selectMes) selectMes.value = mes + 1;
+  if (selectAno) selectAno.value = ano;
+}
+
+// Recria as opções do select de ano
+function preencherSelectAno(anoMin, anoMax) {
+  const selectAno = document.getElementById("selectAno");
+  selectAno.innerHTML = "";
+  for (let ano = anoMin; ano <= anoMax; ano++) {
+    const option = document.createElement("option");
+    option.value = ano;
+    option.textContent = ano;
+    selectAno.appendChild(option);
+  }
+}
+
+// Primeiro ano/mês com eventos e último ano publicado em anos.json
+async function carregarLimitesCalendario() {
+  try {
+    const anos = [...await carregarListaAnos()].sort((a, b) => a - b);
+    if (!anos.length) return null;
+
+    const anoMin = anos[0];
+    const anoMax = anos[anos.length - 1];
+
+    // O primeiro mês vem do evento mais antigo do primeiro ano (ex.: agosto de 2016).
+    let mesMin = 0;
+    try {
+      const bloco = await carregarAno(anoMin);
+      const meses = Object.values(bloco || {})
+        .filter(Array.isArray)
+        .flat()
+        .filter(registro => registro && !registro.modelo)
+        .map(registro => new Date(registro.inicio))
+        .filter(data => !Number.isNaN(data.getTime()) && data.getFullYear() === anoMin)
+        .map(data => data.getMonth());
+      if (meses.length) mesMin = Math.min(...meses);
+    } catch (e) {
+      console.warn(`Não foi possível ler o primeiro mês de ${anoMin}:`, e);
+    }
+
+    return { anoMin, mesMin, anoMax, mesMax: 11 };
+  } catch (e) {
+    console.warn("Não foi possível carregar os limites do calendário:", e);
+    return null;
+  }
+}
+
+// Mantém ano/mês dentro dos limites conhecidos
+function limitarAoIntervalo(ano, mes) {
+  if (!limitesCalendario) return [ano, mes];
+  const { anoMin, mesMin, anoMax, mesMax } = limitesCalendario;
+  const indice = Math.min(
+    Math.max(ano * 12 + mes, anoMin * 12 + mesMin),
+    anoMax * 12 + mesMax
+  );
+  return [Math.floor(indice / 12), indice % 12];
+}
+
+// Navega para o mês informado: limita, sincroniza cabeçalho e selects e recarrega os eventos
+function navegarPara(ano, mes) {
+  // Normaliza meses fora de 0..11 (ex.: mês -1 = dezembro do ano anterior).
+  const alvo = new Date(ano, mes, 1);
+  const [anoFinal, mesFinal] = limitarAoIntervalo(alvo.getFullYear(), alvo.getMonth());
+
+  // Define o dia junto com o mês para não transbordar em meses mais curtos.
+  dataAtual.setFullYear(anoFinal, mesFinal, 1);
+  atualizarTextoMesAno(dataAtual);
+  recarregarEventos();
 }
 
 // Inicializa selects e eventos do calendário (usa dataAtual global)
 // Consulta a variável global também nos listeners: a busca pode substituir a Date.
-function inicializarControleCalendario(carregarEvents) {
+// Devolve a Promise do carregamento dos limites (a primeira carga não precisa esperar).
+function inicializarControleCalendario(recarregar) {
+  if (typeof recarregar === "function") recarregarEventos = recarregar;
+
   dataAtual.setDate(1);
   const selectMes = document.getElementById("selectMes");
   const selectAno = document.getElementById("selectAno");
   const btnHoje = document.getElementById("btnHoje");
 
-  // Preenche os anos do selectAno (2016 até ano atual + 1)
-  const anoHoje = new Date().getFullYear();
-  for (let ano = 2016; ano <= anoHoje + 1; ano++) {
-    let option = document.createElement("option");
-    option.value = ano;
-    option.textContent = ano;
-    selectAno.appendChild(option);
-  }
-
-  // Define os selects conforme dataAtual
-  selectMes.value = dataAtual.getMonth() + 1;
-  selectAno.value = dataAtual.getFullYear();
-
-  // Atualiza o texto do cabeçalho mês/ano
+  // Até anos.json chegar, o select mostra só o ano exibido.
+  preencherSelectAno(dataAtual.getFullYear(), dataAtual.getFullYear());
   atualizarTextoMesAno(dataAtual);
 
   // Evento para mudança de mês
   selectMes.addEventListener("change", () => {
-    const novoMes = parseInt(selectMes.value, 10) - 1;
-    dataAtual.setMonth(novoMes, 1);
-    atualizarTextoMesAno(dataAtual);
-    carregarEvents();
+    navegarPara(dataAtual.getFullYear(), parseInt(selectMes.value, 10) - 1);
   });
 
   // Evento para mudança de ano
   selectAno.addEventListener("change", () => {
-    const novoAno = parseInt(selectAno.value, 10);
-    dataAtual.setFullYear(novoAno, dataAtual.getMonth(), 1);
-    atualizarTextoMesAno(dataAtual);
-    carregarEvents();
+    navegarPara(parseInt(selectAno.value, 10), dataAtual.getMonth());
   });
 
   // Evento botão Hoje (volta para o mês atual)
@@ -62,105 +128,48 @@ function inicializarControleCalendario(carregarEvents) {
     if (inputBusca) inputBusca.value = "";
 
     // 🔹 3. FECHA LISTBOX
-    const listbox = document.getElementById("listboxBusca");
-    if (listbox) listbox.style.display = "none";
+    if (typeof fecharSugestoes === "function") fecharSugestoes();
 
     // 🔹 4. VOLTA PARA HOJE
     const hoje = new Date();
-
-    // 🔒 Normaliza para o 1º dia do mês
-    dataAtual.setFullYear(hoje.getFullYear(), hoje.getMonth(), 1);
-
-    // 🔁 Sincroniza os selects
-    selectMes.value = hoje.getMonth() + 1;
-    selectAno.value = hoje.getFullYear();
-
-    atualizarTextoMesAno(dataAtual);
-    carregarEvents();
+    navegarPara(hoje.getFullYear(), hoje.getMonth());
   });
 
+  return carregarLimitesCalendario().then(limites => {
+    if (!limites) return;
+    limitesCalendario = limites;
+    preencherSelectAno(limites.anoMin, limites.anoMax);
 
+    const [ano, mes] = limitarAoIntervalo(dataAtual.getFullYear(), dataAtual.getMonth());
+    if (ano !== dataAtual.getFullYear() || mes !== dataAtual.getMonth()) {
+      navegarPara(ano, mes);
+    } else {
+      atualizarTextoMesAno(dataAtual);
+    }
+  });
 }
 
 // Função para mudar mês, atualiza selects, texto e recarrega eventos
 function mudarMes(delta) {
-  // Define o dia junto com o mês para não transbordar em meses mais curtos.
-  dataAtual.setMonth(dataAtual.getMonth() + delta, 1);
-
-  // Limites
-  const anoMin = 2016;
-  const mesMin = 7; // Agosto (0 = Jan, 7 = Ago)
-  const anoMax = new Date().getFullYear() + 1;
-
-  // Se ano menor que 2016 -> trava em agosto/2016
-  if (dataAtual.getFullYear() < anoMin) {
-    dataAtual.setFullYear(anoMin);
-    dataAtual.setMonth(mesMin);
-  }
-
-  // Se ano = 2016 mas mês < agosto -> trava em agosto
-  if (dataAtual.getFullYear() === anoMin && dataAtual.getMonth() < mesMin) {
-    dataAtual.setMonth(mesMin);
-  }
-
-  // Se passou do limite superior
-  if (dataAtual.getFullYear() > anoMax) {
-    dataAtual.setFullYear(anoMax);
-    dataAtual.setMonth(11); // Dezembro
-  }
-
-  document.getElementById("selectMes").value = dataAtual.getMonth() + 1;
-  document.getElementById("selectAno").value = dataAtual.getFullYear();
-
-  atualizarTextoMesAno(dataAtual);
-  carregarEvents();
+  navegarPara(dataAtual.getFullYear(), dataAtual.getMonth() + delta);
 }
 
 // Função para mudar ano, atualiza selects, texto e recarrega eventos
 function mudarAno(delta) {
-  dataAtual.setFullYear(dataAtual.getFullYear() + delta, dataAtual.getMonth(), 1);
-
-  // Limites
-  const anoMin = 2016;
-  const mesMin = 7; // Agosto
-  const anoMax = new Date().getFullYear() + 1;
-
-  // Ano mínimo -> força para agosto
-  if (dataAtual.getFullYear() < anoMin) {
-    dataAtual.setFullYear(anoMin);
-    dataAtual.setMonth(mesMin);
-  }
-
-  if (dataAtual.getFullYear() === anoMin && dataAtual.getMonth() < mesMin) {
-    dataAtual.setMonth(mesMin);
-  }
-
-  // Ano máximo → trava em dezembro
-  if (dataAtual.getFullYear() > anoMax) {
-    dataAtual.setFullYear(anoMax);
-    dataAtual.setMonth(11);
-  }
-
-  document.getElementById("selectMes").value = dataAtual.getMonth() + 1;
-  document.getElementById("selectAno").value = dataAtual.getFullYear();
-
-  atualizarTextoMesAno(dataAtual);
-  carregarEvents();
+  navegarPara(dataAtual.getFullYear() + delta, dataAtual.getMonth());
 }
 
-document.getElementById("btnToggleFiltros").addEventListener("click", () => {
+// Mostra/oculta os filtros pelo atributo hidden (o CSS define o display: flex)
+const btnToggleFiltros = document.getElementById("btnToggleFiltros");
+btnToggleFiltros.addEventListener("click", () => {
   const filtros = document.getElementById("filtro-categorias");
-  filtros.style.display = (filtros.style.display === "none" || filtros.style.display === "")
-    ? "block"
-    : "none";
+  filtros.hidden = !filtros.hidden;
+  btnToggleFiltros.setAttribute("aria-expanded", String(!filtros.hidden));
 });
 
 
 // Expor funções globalmente para uso no HTML
 window.inicializarControleCalendario = inicializarControleCalendario;
 window.atualizarTextoMesAno = atualizarTextoMesAno;
-window.mudarMes = mudarMes; // <--- aqui expõe mudarMes
-
-// Exportar funções se usar módulos (opcional)
-window.inicializarControleCalendario = inicializarControleCalendario;
-window.atualizarTextoMesAno = atualizarTextoMesAno;
+window.mudarMes = mudarMes;
+window.mudarAno = mudarAno;

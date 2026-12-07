@@ -7,6 +7,7 @@
     const btnHelp = document.getElementById('btnHelp');
     const helpModal = document.getElementById('helpModal');
     const closeModal = document.querySelector('.close-modal');
+    const statusEl = document.getElementById('puzzleStatus');
 
     // Estado
     const size = 4; // 4x4 fixo
@@ -16,6 +17,7 @@
     let imgSrc = '';
     let title = '';
     let originalImg = { width: 0, height: 0 };
+    let loadToken = 0; // Só a última imagem pedida é aplicada (cliques rápidos nas miniaturas)
 
     // Função para obter o tamanho real do tabuleiro
     function getActualBoardSize() {
@@ -37,19 +39,28 @@
 
     // Abrir puzzle com imagem selecionada
     function openPuzzle(src, titleText) {
-      imgSrc = src;
-      title = titleText || 'Puzzle';
+      const nextTitle = titleText || 'Puzzle';
+      const token = ++loadToken;
+      statusEl.textContent = `Carregando ${nextTitle}...`;
 
-      // Carrega a imagem para obter dimensões originais
+      // Carrega a imagem para obter dimensões originais (a mesma URL usada nas peças, para aproveitar o cache)
       const img = new Image();
       img.onload = function() {
+        if (token !== loadToken) return; // outra miniatura foi escolhida depois
+        imgSrc = src;
+        title = nextTitle;
         originalImg = {
           width: img.width,
           height: img.height
         };
+        statusEl.textContent = '';
         initBoard();
       };
-      img.src = src + '?nocache=' + Date.now(); // Evita cache
+      img.onerror = function() {
+        if (token !== loadToken) return;
+        statusEl.textContent = `Não foi possível carregar a imagem do puzzle ${nextTitle}. Verifique sua conexão e tente novamente.`;
+      };
+      img.src = src;
     }
 
     function initBoard() {
@@ -74,9 +85,16 @@
       const scaleY = boardSize.height / originalImg.height;
 
       positions.forEach((posIndex, i) => {
-        const tile = document.createElement('div');
+        // Botão: recebe foco pelo Tab e é acionado com Enter ou Espaço
+        const tile = document.createElement('button');
+        tile.type = 'button';
         tile.className = 'tile';
         tile.setAttribute('data-index', i);
+        tile.setAttribute('aria-label', `Peça ${i + 1} de ${positions.length}`);
+        // Mantém a peça selecionada quando o tabuleiro é redesenhado (ex.: redimensionamento)
+        const selected = firstTapIndex === i;
+        tile.classList.toggle('selected', selected);
+        tile.setAttribute('aria-pressed', String(selected));
         tile.setAttribute('data-correct', posIndex);
         
         // Posição original da peça na imagem
@@ -104,8 +122,8 @@
       const tile2 = board.querySelector(`.tile[data-index="${j}"]`);
   
       // Remove classes de seleção antes da troca
-      if (tile1) tile1.classList.remove('selected');
-      if (tile2) tile2.classList.remove('selected');
+      if (tile1) setSelected(tile1, false);
+      if (tile2) setSelected(tile2, false);
   
       [positions[i], positions[j]] = [positions[j], positions[i]];
       updateTile(i);
@@ -142,19 +160,24 @@
       }, 250);
     }
 
+    function setSelected(tile, selected) {
+      tile.classList.toggle('selected', selected);
+      tile.setAttribute('aria-pressed', String(selected));
+    }
+
     function onTileClick(e) {
       const tile = e.currentTarget;
       const idx = parseInt(tile.getAttribute('data-index'), 10);
-  
+
       if (firstTapIndex === null) {
         // Primeira seleção
         firstTapIndex = idx;
-        tile.classList.add('selected'); // Adiciona classe de seleção
+        setSelected(tile, true); // Adiciona classe de seleção
       } else {
         // Segunda seleção
         const firstTile = board.querySelector(`.tile[data-index="${firstTapIndex}"]`);
         if (firstTile) {
-          firstTile.classList.remove('selected'); // Remove classe de seleção
+          setSelected(firstTile, false); // Remove classe de seleção
         }
     
         // Realiza a troca se não for a mesma peça
@@ -179,29 +202,45 @@
       // Remove seleção de qualquer peça
       const selectedTile = board.querySelector('.tile.selected');
       if (selectedTile) {
-        selectedTile.classList.remove('selected');
+        setSelected(selectedTile, false);
       }
-  
+
       positions = correct.slice();
       shuffle(positions);
       firstTapIndex = null;
       renderBoard();
     });
 
-    // Evento para abrir o modal
-    btnHelp.addEventListener('click', () => {
+    function openHelp() {
       helpModal.style.display = 'block';
-    });
+      closeModal.focus();
+    }
+
+    function closeHelp() {
+      if (helpModal.style.display !== 'block') return;
+      helpModal.style.display = 'none';
+      btnHelp.focus(); // devolve o foco a quem abriu o modal
+    }
+
+    // Evento para abrir o modal
+    btnHelp.addEventListener('click', openHelp);
 
     // Evento para fechar o modal
-    closeModal.addEventListener('click', () => {
-      helpModal.style.display = 'none';
-    });
+    closeModal.addEventListener('click', closeHelp);
 
     // Fechar o modal clicando fora do conteúdo
     window.addEventListener('click', (event) => {
-      if (event.target === helpModal) {
-        helpModal.style.display = 'none';
+      if (event.target === helpModal) closeHelp();
+    });
+
+    // Esc fecha; Tab fica no único controle do modal enquanto ele está aberto
+    helpModal.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeHelp();
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        closeModal.focus();
       }
     });
 

@@ -4,14 +4,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-function iniciarCalendario(dataInicial = new Date(2026, 0, 1)) {
+function iniciarCalendario(dataInicial = new Date(2026, 0, 1), ajustarRespostas) {
   const elementos = new Map();
   function criarElemento() {
     const listeners = {};
     return {
       value: '', style: {}, textContent: '', children: [],
+      set innerHTML(valor) { this.children = []; },
       appendChild(elemento) { this.children.push(elemento); },
-      setAttribute() {},
+      setAttribute() {}, removeAttribute() {},
       addEventListener(tipo, listener) {
         (listeners[tipo] ||= []).push(listener);
       },
@@ -31,24 +32,29 @@ function iniciarCalendario(dataInicial = new Date(2026, 0, 1)) {
     addEventListener() {},
   };
   const renderizacoes = [];
+  const respostas = {
+    'anos.json': { anos: Array.from({ length: 13 }, (_, i) => 2016 + i) },
+    '2025.json': { 2025: { events: [{ titulo: 'Evento de teste', inicio: '2025-05-01T10:00:00', fim: '2025-05-01T11:00:00' }] } },
+  };
+  if (ajustarRespostas) ajustarRespostas(respostas);
   const contexto = vm.createContext({
-    document, window: {},
-    dataAtual: dataInicial,
-    dadosGlobais: {
-      2025: { events: [{ titulo: 'Evento de teste', inicio: '2025-05-01T10:00:00', fim: '2025-05-01T11:00:00' }] },
-    },
-    metaGlobais: null, raidsGlobais: null,
-    carregarDadosGlobaisBusca: async () => {},
-    carregarEvents() {
-      renderizacoes.push(new Date(contexto.dataAtual));
-    },
+    document, window: {}, URL,
+    console: { log() {}, info() {}, warn() {}, error() {} },
     alert(mensagem) { assert.fail(mensagem); },
+    async fetch(url) {
+      const dados = respostas[path.basename(url)];
+      return { ok: !!dados, json: async () => dados };
+    },
   });
+  // dados.js declara o estado compartilhado; a carga real é trocada por um registro das renderizações.
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../Calendario/dados.js'), 'utf8'), contexto);
+  contexto.dataAtual = dataInicial;
+  contexto.carregarEvents = () => { renderizacoes.push(new Date(contexto.dataAtual)); };
   for (const arquivo of ['controleCalendario.js', 'buscaEventos.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../Calendario', arquivo), 'utf8'), contexto);
   }
-  vm.runInContext('inicializarControleCalendario(carregarEvents)', contexto);
-  return { contexto, renderizacoes, elemento: id => document.getElementById(id) };
+  const limites = vm.runInContext('inicializarControleCalendario(carregarEvents)', contexto);
+  return { contexto, renderizacoes, limites, elemento: id => document.getElementById(id) };
 }
 
 async function buscar(app) {
@@ -93,11 +99,54 @@ test('controles continuam sincronizados após apagar a busca', async () => {
   await buscar(app);
   app.elemento('buscaEvento').value = '';
   await app.elemento('buscaEvento').disparar('input');
+  // Apagar o texto remove o filtro, mas não volta para o mês atual.
+  assert.equal(vm.runInContext('termoBuscaGlobal', app.contexto), '');
+  assert.equal(app.renderizacoes.at(-1).getFullYear(), 2025);
+  assert.equal(app.renderizacoes.at(-1).getMonth(), 4);
   app.elemento('selectAno').value = '2023';
   await app.elemento('selectAno').disparar('change');
   assert.equal(app.renderizacoes.at(-1).getFullYear(), 2023);
-  assert.equal(app.renderizacoes.at(-1).getMonth(), new Date().getMonth());
+  assert.equal(app.renderizacoes.at(-1).getMonth(), 4);
   assert.equal(app.renderizacoes.at(-1).getDate(), 1);
+});
+
+test('limites vêm de anos.json e do primeiro evento, e os seletores respeitam esses limites', async () => {
+  const app = iniciarCalendario(new Date(2026, 0, 1), respostas => {
+    respostas['2016.json'] = { 2016: { events: [
+      { titulo: 'Primeiro', inicio: '2016-08-03T18:30:00', fim: '2016-08-03T20:00:00' },
+      { modelo: true, titulo: 'Modelo', inicio: '2016-01-01T00:00:00', fim: '2016-01-02T00:00:00' },
+    ] } };
+  });
+  await app.limites;
+  assert.deepEqual(app.elemento('selectAno').children.map(op => op.value), Array.from({ length: 13 }, (_, i) => 2016 + i));
+  app.elemento('selectAno').value = '2016';
+  await app.elemento('selectAno').disparar('change');
+  app.elemento('selectMes').value = '1';
+  await app.elemento('selectMes').disparar('change');
+  assert.equal(app.renderizacoes.at(-1).getFullYear(), 2016);
+  assert.equal(app.renderizacoes.at(-1).getMonth(), 7);
+  assert.equal(app.elemento('selectMes').value, 8);
+  vm.runInContext('mudarMes(-1)', app.contexto);
+  assert.equal(app.renderizacoes.at(-1).getMonth(), 7);
+  vm.runInContext('mudarAno(20)', app.contexto);
+  assert.equal(app.renderizacoes.at(-1).getFullYear(), 2028);
+  assert.equal(app.renderizacoes.at(-1).getMonth(), 11);
+});
+
+test('botão Filtros alterna o atributo hidden e o aria-expanded', () => {
+  const app = iniciarCalendario();
+  const filtros = app.elemento('filtro-categorias');
+  const botao = app.elemento('btnToggleFiltros');
+  const atributos = {};
+  botao.setAttribute = (nome, valor) => { atributos[nome] = valor; };
+  filtros.hidden = true;
+  botao.disparar('click');
+  assert.equal(filtros.hidden, false);
+  assert.equal(atributos['aria-expanded'], 'true');
+  assert.equal(filtros.style.display, undefined);
+  botao.disparar('click');
+  assert.equal(filtros.hidden, true);
+  assert.equal(atributos['aria-expanded'], 'false');
 });
 
 test('inicialização usa o primeiro dia do mês', () => {
@@ -150,10 +199,11 @@ for (const controle of ['seta', 'seletor']) {
 }
 
 test('sugestão da busca abre fevereiro mesmo partindo de dia 31', async () => {
-  const app = iniciarCalendario();
-  app.contexto.dadosGlobais = { 2025: { events: [
-    { titulo: 'Evento fevereiro', inicio: '2025-02-15T10:00:00', fim: '2025-02-15T11:00:00' },
-  ] } };
+  const app = iniciarCalendario(undefined, respostas => {
+    respostas['2025.json'] = { 2025: { events: [
+      { titulo: 'Evento fevereiro', inicio: '2025-02-15T10:00:00', fim: '2025-02-15T11:00:00' },
+    ] } };
+  });
   app.contexto.dataAtual = new Date(2026, 0, 31);
   app.elemento('buscaEvento').value = 'Evento fevereiro';
   await app.elemento('buscaEvento').disparar('input');

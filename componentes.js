@@ -68,7 +68,6 @@
       const resposta = await fetch(new URL(arquivo, raiz));
       if (!resposta.ok) throw new Error(`HTTP ${resposta.status} ao carregar ${arquivo}`);
       container.replaceChildren(prepararFragmento(await resposta.text()));
-      if (inicializar) inicializar(container);
       container.dataset.carregado = 'true';
     } catch (erro) {
       console.error(`Erro ao carregar ${nome}:`, erro);
@@ -80,8 +79,17 @@
       tentar.textContent = 'Tentar novamente';
       tentar.addEventListener('click', () => carregarComponente(container, arquivo, nome, inicializar));
       container.replaceChildren(mensagem, tentar);
+      return;
     } finally {
       container.dataset.carregando = 'false';
+    }
+    // Falha na inicialização não deve apagar o componente já carregado.
+    if (inicializar) {
+      try {
+        inicializar(container);
+      } catch (erro) {
+        console.error(`Erro ao inicializar ${nome}:`, erro);
+      }
     }
   }
 

@@ -5,7 +5,11 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 
 function iniciar(opcoes = {}) {
-  const estado = { api: 'ok', imagem: 'ok', sorteio: 0, ...opcoes };
+  const estado = {
+    api: 'ok', imagem: 'ok', sorteio: 0, slug: 'bulbasaur',
+    nomes: { en: 'Bulbasaur', ja: 'フシギダネ', fr: 'Bulbizarre' },
+    ...opcoes,
+  };
   const elementos = {};
   const requisicoes = [];
   const timers = new Map();
@@ -40,7 +44,13 @@ function iniciar(opcoes = {}) {
       const id = Number(url.split('/').at(-2));
       return {
         ok: estado.api !== 'http', status: 503,
-        json: async () => estado.api === 'invalida' ? {} : { id, name: 'bulbasaur', names: [] },
+        // Mesmo formato da PokeAPI: names é uma lista de { name, language: { name, url } }.
+        json: async () => estado.api === 'invalida' ? {} : {
+          id, name: estado.slug,
+          names: Object.entries(estado.nomes).map(([idioma, nome]) => ({
+            name: nome, language: { name: idioma, url: `https://pokeapi.co/api/v2/language/${idioma}/` },
+          })),
+        },
       };
     },
   });
@@ -68,7 +78,7 @@ test('inicia com uma requisição de espécie e libera a resposta após a imagem
   assert.equal(app.timers.size, 0);
 });
 
-test('cache evita repetir a consulta de uma espécie e mantém os 898 IDs disponíveis', async () => {
+test('cache evita repetir a consulta de uma espécie e sorteia até a 9ª geração (1025)', async () => {
   const app = iniciar();
   await app.pronto;
   await app.proximo();
@@ -76,7 +86,55 @@ test('cache evita repetir a consulta de uma espécie e mantém os 898 IDs dispon
   app.estado.sorteio = 0.999999;
   await app.proximo();
   assert.equal(app.requisicoes.length, 2);
-  assert.match(app.requisicoes[1], /pokemon-species\/898\/$/);
+  assert.match(app.requisicoes[1], /pokemon-species\/1025\/$/);
+});
+
+test('exibe o nome em inglês e aceita respostas sem acentos, espaços ou símbolos', async () => {
+  const casos = [
+    { slug: 'nidoran-f', en: 'Nidoran♀', respostas: ['nidoran f', 'NIDORAN♀', 'nidoran-f', 'Nidoranf'], errada: 'nidoran m' },
+    { slug: 'mr-mime', en: 'Mr. Mime', respostas: ['mr mime', 'MrMime', 'mr. mime'], errada: 'mime jr' },
+    { slug: 'flabebe', en: 'Flabébé', respostas: ['flabebe', 'Flabébé'], errada: 'floette' },
+    { slug: 'farfetchd', en: 'Farfetch’d', respostas: ["farfetch'd", 'farfetchd'], errada: 'sirfetchd' },
+  ];
+  for (const caso of casos) {
+    for (const resposta of caso.respostas) {
+      const app = iniciar({ slug: caso.slug, nomes: { en: caso.en, 'ja-Hrkt': 'x' } });
+      await app.pronto;
+      app.elementos.answerInput.value = caso.errada;
+      app.elementos.submitBtn.click();
+      assert.equal(app.elementos.feedback.className, 'feedback wrong', `${caso.errada} não deveria valer`);
+      app.elementos.answerInput.value = resposta;
+      app.elementos.submitBtn.click();
+      assert.equal(app.elementos.feedback.className, 'feedback correct', `${resposta} deveria valer`);
+      assert.equal(app.elementos.feedback.textContent, '✅ É o ' + caso.en);
+      assert.equal(app.elementos.pokeImg.alt, caso.en);
+    }
+  }
+});
+
+test('sem nome em inglês usa o identificador da espécie', async () => {
+  const app = iniciar({ slug: 'bulbasaur', nomes: {} });
+  await app.pronto;
+  app.elementos.answerInput.value = 'Bulbasaur';
+  app.elementos.submitBtn.click();
+  assert.equal(app.elementos.feedback.textContent, '✅ É o bulbasaur');
+});
+
+test('Revelar mostra a resposta e encerra a rodada até o próximo Pokémon', async () => {
+  const app = iniciar();
+  await app.pronto;
+  assert.equal(app.elementos.revealBtn.disabled, false);
+  app.elementos.revealBtn.click();
+  assert.equal(app.elementos.feedback.textContent, 'A resposta era: Bulbasaur');
+  assert.equal(app.elementos.pokeImg.classList.contains('revealed'), true);
+  assert.equal(app.elementos.submitBtn.disabled, true);
+  assert.equal(app.elementos.revealBtn.disabled, true);
+  app.elementos.answerInput.value = 'bulbasaur';
+  app.elementos.answerInput.keydown({ key: 'Enter' });
+  assert.equal(app.elementos.feedback.textContent, 'A resposta era: Bulbasaur');
+  await app.proximo();
+  assert.equal(app.elementos.revealBtn.disabled, false);
+  assert.equal(app.elementos.pokeImg.classList.contains('hidden'), true);
 });
 
 test('cliques durante carregamento não iniciam rodadas concorrentes', async () => {

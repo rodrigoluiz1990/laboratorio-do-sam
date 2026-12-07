@@ -19,8 +19,11 @@
   <link rel="stylesheet" href="../css/modal-game.css">
   <link rel="stylesheet" href="../css/puzzle.css">
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="../Assets/logo-gs2.png" type="image/png">
   <title>Puzzle Pokémon</title>
+  <meta name="description" content="Ruínas de Alph: monte quebra-cabeças de Pokémon como Kabuto, Aerodactyl, Ho-Oh e Omanyte trocando as peças de lugar.">
+  <link rel="canonical" href="https://rodrigoluiz1990.github.io/laboratorio-do-sam/puzzle/puzzle.html">
   <script src="../componentes.js" defer></script>
 </head>
 
@@ -28,22 +31,23 @@
   <!-- Menu carregado dinamicamente -->
   <div id="menu"></div>
 
-  <div class="puzzle-container"></div>
   <header>
     <h1 class="titulo-puzzle">Escolha um Puzzle</h1>
   </header>
 
   <div class="wrapper">
     <div class="grid-thumbs">
-      <div class="thumb" data-img="../Assets/puzzle-kabuto.png" data-title="Kabuto"><img
-          src="../Assets/puzzle-kabuto.png" alt="Kabuto"><span>Kabuto</span></div>
-      <div class="thumb" data-img="../Assets/puzzle-aerodactyl.png" data-title="Aerodactyl"><img
-          src="../Assets/puzzle-aerodactyl.png" alt="Aerodactyl"><span>Aerodactyl</span></div>
-      <div class="thumb" data-img="../Assets/puzzle-ho-oh.png" data-title="Ho-Oh"><img src="../Assets/puzzle-ho-oh.png"
-          alt="Ho-Oh"><span>Ho-Oh</span></div>
-      <div class="thumb" data-img="../Assets/puzzle-omanyte.png" data-title="Omanyte"><img
-          src="../Assets/puzzle-omanyte.png" alt="Omanyte"><span>Omanyte</span></div>
+      <button type="button" class="thumb" data-img="../Assets/puzzle-kabuto.png" data-title="Kabuto"><img
+          src="../Assets/puzzle-kabuto.png" alt=""><span>Kabuto</span></button>
+      <button type="button" class="thumb" data-img="../Assets/puzzle-aerodactyl.png" data-title="Aerodactyl"><img
+          src="../Assets/puzzle-aerodactyl.png" alt=""><span>Aerodactyl</span></button>
+      <button type="button" class="thumb" data-img="../Assets/puzzle-ho-oh.png" data-title="Ho-Oh"><img src="../Assets/puzzle-ho-oh.png"
+          alt=""><span>Ho-Oh</span></button>
+      <button type="button" class="thumb" data-img="../Assets/puzzle-omanyte.png" data-title="Omanyte"><img
+          src="../Assets/puzzle-omanyte.png" alt=""><span>Omanyte</span></button>
     </div>
+
+    <p id="puzzleStatus" class="puzzle-status" role="status" aria-live="polite"></p>
 
     <div class="board-wrap">
       <div id="puzzleBoard" class="board"></div>
@@ -51,25 +55,25 @@
 
     <div class="modal-footer">
       <button id="btnReset" class="btn">Resetar</button>
-      <button id="btnHelp">Como Jogar</button>
+      <button id="btnHelp" aria-haspopup="dialog" aria-controls="helpModal">Como Jogar</button>
     </div>
 
   </div>
 
   <script src="puzzle.js"></script>
-  </div>
 
   <!-- Modal de Ajuda -->
-  <div id="helpModal" class="modal">
+  <div id="helpModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
     <div class="modal-content">
-      <span class="close-modal">&times;</span>
-      <h2>Como Jogar</h2>
+      <button type="button" class="close-modal" aria-label="Fechar ajuda">&times;</button>
+      <h2 id="helpModalTitle">Como Jogar</h2>
       <ol>
         <li>Clique em uma peça para selecioná-la (ela ficará destacada)</li>
         <li>Clique em outra peça para trocar as duas de posição</li>
         <li>Continue trocando peças até montar a imagem completa</li>
         <li>Use o botão Resetar para embaralhar novamente</li>
       </ol>
+      <p>Pelo teclado, use Tab para chegar à peça e Enter ou Espaço para selecioná-la.</p>
     </div>
   </div>
 

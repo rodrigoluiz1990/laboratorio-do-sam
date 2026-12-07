@@ -2,16 +2,40 @@
   "2018": {
     "events": [
       {"titulo":"Fim de Ano","inicio":"2018-12-18T13:00:00","fim":"2019-01-02T13:00:00","link":"https://pokemongolive.com/post/holiday2018/"},
-      {"titulo":"Evento Let\u0027s GO, Meltan","inicio":"2018-11-16T13:00:00","fim":"2018-11-27T13:00:00","link":"https://pokemongohub.net/post/pokemon-lets-go/lets-go-event-in-pokemon-go-everything-you-need-to-know/"},
+      {"titulo":"Evento Let's GO, Meltan","inicio":"2018-11-16T13:00:00","fim":"2018-11-27T13:00:00","link":"https://pokemongohub.net/post/pokemon-lets-go/lets-go-event-in-pokemon-go-everything-you-need-to-know/"},
+      {"titulo":"Hatchathon 2018","inicio":"2018-11-14T00:00:00","fim":"2018-11-27T23:59:00","link":"https://pokemongo.fandom.com/wiki/Hatchathon_2018"},
+      {"titulo":"Stardust Blast","inicio":"2018-11-06T00:00:00","fim":"2018-11-13T23:59:00","link":"https://pokemongo.fandom.com/wiki/Stardust_Blast"},
+      {"titulo":"Celebração do lançamento do Ingress Prime","inicio":"2018-11-05T00:00:00","fim":"2018-11-07T23:59:00","link":"https://pokemongo.fandom.com/wiki/Ingress_Prime_Celebration"},
+      {"titulo":"Zona Safari: Tainan","inicio":"2018-11-01T00:00:00","fim":"2018-11-05T23:59:00","link":"https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Safari_Zone_Tainan"},
       {"titulo":"Halloween","inicio":"2018-10-23T13:00:00","fim":"2018-11-01T13:00:00","link":"https://pokemongolive.com/post/halloween2018/"},
-      {"titulo":"Evento Psiquico","inicio":"2018-10-05T13:00:00","fim":"2018-10-14T13:00:00","link":"https://pokemongohub.net/post/news/psychic-spectacular-event/"},
-      {"titulo":"Ultra Bonus (Regionais de Kanto)","inicio":"2018-09-13T13:00:00","fim":"2018-09-30T13:00:00","link":"https://pokemongolive.com/post/globalchallenge-ultrabonus/"},
+      {"titulo":"Female Day","inicio":"2018-10-11T17:00:00","fim":"2018-10-12T17:00:00","link":"https://pokemongo.fandom.com/wiki/Female_Day"},
+      {"titulo":"Evento Psíquico","inicio":"2018-10-05T13:00:00","fim":"2018-10-14T13:00:00","link":"https://pokemongohub.net/post/news/psychic-spectacular-event/"},
+      {"titulo":"Fragment Hat Pikachu","inicio":"2018-10-05T00:00:00","fim":"2018-10-07T23:59:00","link":"https://pokemongo.fandom.com/wiki/Fragment_Hat_Pikachu"},
+      {"titulo":"Ultrabônus (Regionais de Kanto)","inicio":"2018-09-13T13:00:00","fim":"2018-09-30T13:00:00","link":"https://pokemongolive.com/post/globalchallenge-ultrabonus/"},
+      {"titulo":"Zona Safari: Yokosuka","inicio":"2018-08-29T00:00:00","fim":"2018-09-02T23:59:00","link":"https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Safari_Zone_Yokosuka"},
+      {"titulo":"Campeonato Mundial Pokémon 2018 (Nashville, TN, EUA)","inicio":"2018-08-24T00:00:00","fim":"2018-08-26T23:59:00","link":"https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_World_Championships_2018"},
+      {"titulo":"Festival de Johto","inicio":"2018-08-20T00:00:00","fim":"2018-08-28T23:59:00","link":"https://pokemongo.fandom.com/wiki/Johto_Festival"},
+      {"titulo":"Evento Especial de Trocas","inicio":"2018-08-02T17:00:00","fim":"2018-08-20T01:00:00","link":"https://pokemongo.fandom.com/wiki/Special_Trading_Event"},
       {"titulo":"GO Fest: Chicago","inicio":"2018-07-14T00:00:00","fim":"2018-07-15T23:59:00","link":"https://pokemongolive.com/post/pokemongofest2018/","img":"../Assets/icon-go-fest-2018.png"},
+      {"titulo":"Pokémon GO: 2º Aniversário","inicio":"2018-07-05T00:00:00","fim":"2018-07-31T23:59:00","link":"https://pokemongo.fandom.com/wiki/2nd_Anniversary"},
+      {"titulo":"Zona Safari: Dortmund","inicio":"2018-06-30T00:00:00","fim":"2018-07-01T23:59:00","link":"https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Safari_Zone_Dortmund"},
+      {"titulo":"Festival Aquático 2018","inicio":"2018-06-07T00:00:00","fim":"2018-06-21T23:59:00","link":"https://pokemongo.fandom.com/wiki/Water_Festival_2018"},
       {"titulo":"Semana de Aventura","inicio":"2018-05-24T13:00:00","fim":"2018-06-05T13:00:00","link":"https://pokemongolive.com/post/adventureweek2018/"},
-      {"titulo":"Pesquisa Especial: Mew","inicio":"2018-03-30T00:00:00","fim":"2018-03-30T23:59:00","link":"https://pokemongolive.com/post/research/"}
+      {"titulo":"Confronto de Batalhas 2018","inicio":"2018-05-01T00:00:00","fim":"2018-05-14T23:59:00","link":"https://pokemongo.fandom.com/wiki/Battle_Showdown_2018"},
+      {"titulo":"Dia da Terra 2018","inicio":"2018-04-22T00:00:00","fim":"2018-04-30T23:59:00","link":"https://pokemongo.fandom.com/wiki/Earth_Day_2018"},
+      {"titulo":"Celebração de Kanto 2018","inicio":"2018-04-10T00:00:00","fim":"2018-04-17T23:59:00","link":"https://pokemongo.fandom.com/wiki/Kanto_Celebration_2018"},
+      {"titulo":"Dia da Mentira","inicio":"2018-03-31T00:00:00","fim":"2018-04-07T23:59:00","link":"https://pokemongo.fandom.com/wiki/April_Fools'_Day"},
+      {"titulo":"Pesquisa Especial: Mew","inicio":"2018-03-30T00:00:00","fim":"2018-03-30T23:59:00","link":"https://pokemongolive.com/post/research/"},
+      {"titulo":"Eggstravaganza 2018","inicio":"2018-03-22T00:00:00","fim":"2018-04-02T23:59:00","link":"https://pokemongo.fandom.com/wiki/Eggstravaganza_2018"},
+      {"titulo":"Dia de Pokémon 2018","inicio":"2018-02-26T00:00:00","fim":"2018-02-28T23:59:00","link":"https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_Day_2018"},
+      {"titulo":"Semana Lendária","inicio":"2018-02-23T00:00:00","fim":"2018-03-16T23:59:00","link":"https://pokemongo.fandom.com/wiki/Legendary_Week"},
+      {"titulo":"Ano Novo Lunar 2018","inicio":"2018-02-15T19:00:00","fim":"2018-02-17T19:00:00","link":"https://pokemongo.fandom.com/wiki/Lunar_New_Year_2018"},
+      {"titulo":"Dia de São Valentim 2018","inicio":"2018-02-13T00:00:00","fim":"2018-02-15T23:59:00","link":"https://pokemongo.fandom.com/wiki/Valentine's_Day_2018"},
+      {"titulo":"Celebração de Hoenn 2018","inicio":"2018-02-09T00:00:00","fim":"2018-02-13T23:59:00","link":"https://pokemongo.fandom.com/wiki/Hoenn_Celebration_2018"},
+      {"titulo":"Ovos com Pokémon de Hoenn","inicio":"2018-01-23T00:00:00","fim":"2018-02-01T23:59:00","link":"https://pokemongo.com/pt-BR/news/hoenn-pokemon-012318","img":"../Assets/icon-incubator.png"}
     ],
     "community_day": [
-      {"titulo":"Dia da Comunidade: Dezembro (Recapitulacao)","inicio":"2018-11-30T00:00:00","fim":"2018-12-03T23:59:00","link":"https://pokemongohub.net/post/news/pokemon-go-december-community-day-a-community-day-reunion-announced/"},
+      {"titulo":"Dia da Comunidade: Dezembro (Recapitulação)","inicio":"2018-11-30T00:00:00","fim":"2018-12-03T23:59:00","link":"https://pokemongohub.net/post/news/pokemon-go-december-community-day-a-community-day-reunion-announced/"},
       {"titulo":"Dia da Comunidade: Cyndaquil","inicio":"2018-11-10T00:00:00","fim":"2018-11-10T23:59:00","link":"https://pokemongohub.net/post/guide/cyndaquil-community-day-guide-november-2018/"},
       {"titulo":"Dia da Comunidade: Beldum","inicio":"2018-10-21T00:00:00","fim":"2018-10-21T23:59:00","link":"https://pokemongohub.net/post/guide/beldum-community-day-guide-its-meteor-mash-time/"},
       {"titulo":"Dia da Comunidade: Chikorita","inicio":"2018-09-22T00:00:00","fim":"2018-09-22T23:59:00","link":"https://pokemongohub.net/post/guide/chikorita-community-day-guide/"},
@@ -28,6 +52,7 @@
       {"ref":"raid_heatran","inicio":"2018-12-18T10:00:00","fim":"2019-01-15T10:00:00"},
       {"ref":"raid_cresselia","inicio":"2018-11-20T10:00:00","fim":"2018-12-18T10:00:00"},
       {"ref":"raid_giratina_alterada","inicio":"2018-10-23T10:00:00","fim":"2018-11-20T10:00:00"},
+      {"ref":"raid_deoxys_normal","inicio":"2018-10-01T10:00:00","fim":"2018-12-31T10:00:00"},
       {"ref":"raid_mewtwo","inicio":"2018-09-20T10:00:00","fim":"2018-10-23T10:00:00"},
       {"ref":"raid_regirock","inicio":"2018-08-16T10:00:00","fim":"2018-09-20T10:00:00"},
       {"ref":"raid_registeel","inicio":"2018-07-19T10:00:00","fim":"2018-08-16T10:00:00"},
@@ -37,8 +62,7 @@
       {"ref":"raid_latias","inicio":"2018-04-02T10:00:00","fim":"2018-06-05T10:00:00"},
       {"ref":"raid_lugia","inicio":"2018-03-16T10:00:00","fim":"2018-04-02T10:00:00"},
       {"ref":"raid_rayquaza","inicio":"2018-02-09T10:00:00","fim":"2018-03-16T10:00:00"},
-      {"ref":"raid_kyogre","inicio":"2018-01-12T10:00:00","fim":"2018-02-14T10:00:00"},
-      {"ref":"raid_deoxys_normal","inicio":"2018-10-01T10:00:00","fim":"2018-12-31T10:00:00"}
+      {"ref":"raid_kyogre","inicio":"2018-01-12T10:00:00","fim":"2018-02-14T10:00:00"}
     ]
   }
 }

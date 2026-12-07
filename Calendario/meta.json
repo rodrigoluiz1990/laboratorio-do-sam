@@ -12,7 +12,8 @@
       "dynamax":         { "label": "Dynamax",           "icon": "../Assets/icon-dynamax.png" },
       "gigantamax":      { "label": "Gigantamax",        "icon": "../Assets/icon-gigantamax.png" },
       "max_monday":      { "label": "Segundas Max",      "icon": "../Assets/icon-powerstop.png" },
-      "spotlights":      { "label": "Hora do Holofote",  "icon": "../Assets/icon-encounter.png" }
+      "spotlights":      { "label": "Hora do Holofote",  "icon": "../Assets/icon-encounter.png" },
+      "lua_cheia":       { "label": "Lua Cheia",         "icon": "../Assets/icon-lua-cheia.png" }
     }
   }
 }

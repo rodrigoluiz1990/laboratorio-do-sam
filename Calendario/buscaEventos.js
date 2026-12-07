@@ -1,247 +1,235 @@
 // buscaEventos.js
+// Estado compartilhado (dataAtual, termoBuscaGlobal) e regra de correspondência ficam em dados.js.
 
-function resolverIconeEvento({ ev, categoria, metaCategorias, raidsData }) {
-  // 1️⃣ imagem direto no evento (ano.json)
-  if (ev.img) return ev.img;
+const inputBusca = document.getElementById("buscaEvento");
+const listbox = document.getElementById("listboxBusca");
 
-  // 2️⃣ raids / raid_hour usam a base raid
-  if (ev.ref && (categoria === "raid" || categoria === "raid_hour")) {
-    const info = raidsData?.raid?.find(r => r[ev.ref]);
-    if (info?.[ev.ref]?.img) return info[ev.ref].img;
-  }
+let eventosBusca = [];            // Um item por evento, já ordenado
+let promessaEventosBusca = null;  // Lista montada uma única vez
+let resultadosSugestoes = [];
+let sugestoesExibidas = 0;
+let indiceSugestaoAtiva = -1;
+let versaoBusca = 0;
+const tamanhoLoteSugestoes = 10;
 
-  // 3️⃣ outras categorias com ref
-  if (ev.ref && raidsData?.[categoria]) {
-    const info = raidsData[categoria].find(r => r[ev.ref]);
-    if (info?.[ev.ref]?.img) return info[ev.ref].img;
-  }
+// Monta a lista da busca: um item por evento (não por dia), sem modelos,
+// com refs resolvidas em qualquer categoria e o ícone calculado uma vez.
+// Ordem: próximos/em andamento por data de início; depois os passados, do mais recente ao mais antigo.
+function coletarEventosParaBusca(dados = dadosGlobais) {
+  const metaCategorias = metaGlobais?.meta?.categorias || {};
+  const agora = Date.now();
 
-  // 4️⃣ fallback: ícone padrão da categoria
-  return metaCategorias?.[categoria]?.icon || "../Assets/icon-default.png";
+  const lista = coletarEventos(dados, { raidsData: raidsGlobais, metaCategorias })
+    .filter(evento => evento.titulo)
+    .map(evento => ({
+      titulo: evento.titulo,
+      tituloExibido: evento.tituloExibido,
+      categoria: evento.categoria,
+      textoBusca: evento.textoBusca,
+      img: imagemSegura(evento.img) || "../Assets/icon-default.png",
+      inicio: evento.inicio,
+      passado: evento.fim.getTime() < agora,
+      ano: evento.inicio.getFullYear(),
+      mes: evento.inicio.getMonth(),
+    }));
+
+  const proximos = lista.filter(ev => !ev.passado).sort((a, b) => a.inicio - b.inicio);
+  const passados = lista.filter(ev => ev.passado).sort((a, b) => b.inicio - a.inicio);
+  return [...proximos, ...passados];
 }
 
-// Busca global simples: encontra o mês e ano do primeiro evento que contém o termo buscado
-function buscarEventosGlobal(termoBusca) {
-  termoBusca = termoBusca.toLowerCase();
-  const resultados = [];
-
-  for (const ano in dadosGlobais) {
-    const anoData = dadosGlobais[ano];
-    if (!anoData) continue;
-
-    for (const categoria in anoData) {
-      if (!Array.isArray(anoData[categoria])) continue;
-
-      for (const ev of anoData[categoria]) {
-        const texto =
-          ev.titulo_alt ||
-          ev.titulo ||
-          ev.ref ||
-          "";
-
-        if (!texto.toLowerCase().includes(termoBusca)) continue;
-
-        const data = ev.inicio || ev.data_inicio;
-        if (!data) continue;
-
-        const d = new Date(data);
-
-        resultados.push({
-          ano: d.getFullYear(),
-          mes: d.getMonth(),
-          dia: d.getDate(),
-        });
-      }
-    }
+// Carrega os dados e monta a lista apenas na primeira busca
+function obterEventosBusca() {
+  if (!promessaEventosBusca) {
+    promessaEventosBusca = carregarDadosGlobaisBusca().then(dados => {
+      eventosBusca = coletarEventosParaBusca(dados);
+      // Lista vazia (falha de carregamento) não fica memorizada.
+      if (!eventosBusca.length) promessaEventosBusca = null;
+      return eventosBusca;
+    });
+    promessaEventosBusca.catch(() => { promessaEventosBusca = null; });
   }
-
-  return resultados;
+  return promessaEventosBusca;
 }
 
-// Variável global para armazenar termo de busca atual
-let termoBuscaGlobal = "";
+function filtrarEventosBusca(lista, termo) {
+  return lista.filter(ev => correspondeBusca(ev.textoBusca, termo));
+}
 
-// Evento click do botão Buscar
-document.getElementById("btnBuscar").addEventListener("click", async () => {
-  const termoBusca = document.getElementById("buscaEvento").value.trim();
+// Vai para o mês do evento e aplica o termo como filtro do calendário
+function irParaEvento(ev, termo) {
+  versaoBusca++;
+  fecharSugestoes();
+  termoBuscaGlobal = termo;
+  navegarPara(ev.ano, ev.mes);
+}
+
+// Busca pelo texto digitado (botão Buscar ou Enter sem sugestão ativa)
+async function executarBusca() {
+  const termoBusca = inputBusca.value.trim();
   if (!termoBusca) return;
 
-  termoBuscaGlobal = termoBusca;
-
-  await carregarDadosGlobaisBusca();
-
-  eventosBusca = coletarEventosParaBusca();
-
-  const termo = termoBusca.toLowerCase();
-
-  const resultados = eventosBusca.filter(ev =>
-    ev.titulo.toLowerCase().includes(termo)
-  );
+  const resultados = filtrarEventosBusca(await obterEventosBusca(), termoBusca);
 
   if (resultados.length === 0) {
     alert("Evento não encontrado");
     return;
   }
 
-  // 👉 vai para o mês da PRIMEIRA ocorrência
-  const ev = resultados[0];
-
-  dataAtual = new Date(ev.ano, ev.mes, 1);
-  atualizarTextoMesAno(dataAtual);
-  carregarEvents();
-});
-
-
-// Adiciona este listener para detectar quando o campo de busca for limpo
-document.getElementById("buscaEvento").addEventListener("input", (e) => {
-  if (e.target.value.trim() === "") {
-    termoBuscaGlobal = "";
-    dataAtual = new Date(); // volta para mês atual
-    dataAtual.setDate(1);
-    carregarEvents();
-  }
-});
-
-function coletarEventosParaBusca() {
-  const lista = [];
-
-  const metaCategorias = metaGlobais?.meta?.categorias || {};
-  const raidsData = raidsGlobais;
-
-  for (const ano in dadosGlobais) {
-    const anoData = dadosGlobais[ano];
-    if (!anoData) continue;
-
-    for (const categoria in anoData) {
-      if (!Array.isArray(anoData[categoria])) continue;
-
-      anoData[categoria].forEach(ev => {
-        let tituloFinal = null;
-
-        // 🔹 Raid normal → título vem do raids.json
-        if (ev.ref && categoria === "raid") {
-          const infoRaid = raidsData?.raid?.find(r => r[ev.ref]);
-          if (infoRaid?.[ev.ref]?.titulo) {
-            tituloFinal = infoRaid[ev.ref].titulo;
-          }
-        }
-
-        // 🔹 Raid Hour → título vem do próprio evento
-        if (!tituloFinal && categoria === "raid_hour") {
-          tituloFinal = ev.titulo_alt || ev.titulo;
-        }
-
-        // 🔹 Outros eventos
-        if (!tituloFinal) {
-          tituloFinal = ev.titulo_alt || ev.titulo;
-        }
-
-        if (!tituloFinal) return;
-
-        const inicio = ev.inicio || ev.data_inicio;
-        const fim = ev.fim || ev.data_fim;
-
-        if (!inicio || !fim) return;
-
-        let dataAtual = new Date(inicio);
-        const dataFim = new Date(fim);
-
-        while (dataAtual <= dataFim) {
-          const d = new Date(dataAtual);
-
-          const img = resolverIconeEvento({
-            ev,
-            categoria,
-            metaCategorias,
-            raidsData
-          });
-
-          lista.push({
-            titulo: tituloFinal,
-            categoria,
-            img,
-            data: d,
-            ano: d.getFullYear(),
-            mes: d.getMonth()
-          });
-
-          dataAtual.setDate(dataAtual.getDate() + 1);
-        }
-      });
-    }
-  }
-
-  return lista;
+  // 👉 vai para o mês da primeira ocorrência (próxima ou, se não houver, a mais recente)
+  irParaEvento(resultados[0], termoBusca);
 }
 
-const inputBusca = document.getElementById("buscaEvento");
-const listbox = document.getElementById("listboxBusca");
+// Evento click do botão Buscar
+document.getElementById("btnBuscar").addEventListener("click", executarBusca);
 
-let eventosBusca = [];
+// =====================
+// SUGESTÕES (COMBOBOX)
+// =====================
+function fecharSugestoes() {
+  listbox.style.display = "none";
+  inputBusca.setAttribute("aria-expanded", "false");
+  inputBusca.removeAttribute("aria-activedescendant");
+  indiceSugestaoAtiva = -1;
+}
 
+function abrirSugestoes() {
+  listbox.style.display = "block";
+  inputBusca.setAttribute("aria-expanded", "true");
+}
+
+// Único listener de digitação: qualquer edição desfaz o filtro da busca anterior
+// (sem mudar o mês exibido) e atualiza as sugestões.
 inputBusca.addEventListener("input", async () => {
+  const versao = ++versaoBusca;
+  resultadosSugestoes = [];
+  sugestoesExibidas = 0;
+  listbox.innerHTML = "";
+  listbox.scrollTop = 0;
+  fecharSugestoes();
+
+  if (termoBuscaGlobal) {
+    termoBuscaGlobal = "";
+    carregarEvents();
+  }
+
+  const termo = inputBusca.value.trim();
+  if (termo.length < 2) return;
 
   // 🔥 garante que os dados existam
-  if (eventosBusca.length === 0) {
-    await carregarDadosGlobaisBusca();
-    eventosBusca = coletarEventosParaBusca();
+  const lista = await obterEventosBusca();
+  if (versao !== versaoBusca) return;
+
+  resultadosSugestoes = filtrarEventosBusca(lista, termo);
+  if (resultadosSugestoes.length === 0) return;
+
+  abrirSugestoes();
+  adicionarSugestoes();
+});
+
+function criarItemSugestao(ev, indice) {
+  const item = document.createElement("div");
+  item.className = "listbox-item";
+  item.id = `sugestao-busca-${indice}`;
+  item.setAttribute("role", "option");
+  item.setAttribute("aria-selected", "false");
+
+  const icone = document.createElement("div");
+  icone.className = "listbox-icon";
+  const img = document.createElement("img");
+  img.src = ev.img;
+  img.className = "listbox-icon";
+  img.alt = "";
+  icone.appendChild(img);
+
+  const conteudo = document.createElement("div");
+  conteudo.className = "listbox-conteudo";
+  const titulo = document.createElement("div");
+  titulo.className = "listbox-categoria";
+  titulo.textContent = ev.tituloExibido || ev.titulo;
+  conteudo.appendChild(titulo);
+
+  const data = document.createElement("div");
+  data.className = "listbox-data";
+  data.textContent = ev.inicio.toLocaleDateString("pt-BR");
+
+  item.appendChild(icone);
+  item.appendChild(conteudo);
+  item.appendChild(data);
+
+  item.addEventListener("click", () => selecionarSugestao(ev));
+  return item;
+}
+
+function adicionarSugestoes() {
+  const fim = Math.min(sugestoesExibidas + tamanhoLoteSugestoes, resultadosSugestoes.length);
+  for (let i = sugestoesExibidas; i < fim; i++) {
+    listbox.appendChild(criarItemSugestao(resultadosSugestoes[i], i));
   }
+  sugestoesExibidas = fim;
+}
 
-  const termo = inputBusca.value.trim().toLowerCase();
+// A sugestão escolhida passa a ser o termo da busca (filtro e destaque do calendário)
+function selecionarSugestao(ev) {
+  const texto = ev.tituloExibido || ev.titulo;
+  inputBusca.value = texto;
+  irParaEvento(ev, texto);
+}
 
-  listbox.innerHTML = "";
+// Marca a sugestão ativa (aria-activedescendant), carregando o próximo lote se preciso
+function ativarSugestao(indice) {
+  if (!resultadosSugestoes.length) return;
+  indice = Math.max(0, Math.min(indice, resultadosSugestoes.length - 1));
+  while (indice >= sugestoesExibidas) adicionarSugestoes();
 
-  if (termo.length < 2) {
-    listbox.style.display = "none";
-    return;
+  listbox.children[indiceSugestaoAtiva]?.setAttribute("aria-selected", "false");
+  indiceSugestaoAtiva = indice;
+  const item = listbox.children[indice];
+  item.setAttribute("aria-selected", "true");
+  inputBusca.setAttribute("aria-activedescendant", item.id);
+  item.scrollIntoView?.({ block: "nearest" });
+}
+
+inputBusca.addEventListener("keydown", (e) => {
+  const aberta = listbox.style.display === "block";
+
+  switch (e.key) {
+    case "ArrowDown":
+      if (!resultadosSugestoes.length) return;
+      e.preventDefault();
+      if (!aberta) abrirSugestoes();
+      ativarSugestao(indiceSugestaoAtiva + 1);
+      break;
+    case "ArrowUp":
+      if (!aberta) return;
+      e.preventDefault();
+      ativarSugestao(indiceSugestaoAtiva - 1);
+      break;
+    case "Enter":
+      e.preventDefault();
+      if (aberta && indiceSugestaoAtiva >= 0) {
+        selecionarSugestao(resultadosSugestoes[indiceSugestaoAtiva]);
+      } else {
+        executarBusca();
+      }
+      break;
+    case "Escape":
+      if (aberta) {
+        e.preventDefault();
+        fecharSugestoes();
+      }
+      break;
   }
+});
 
-  const resultados = eventosBusca.filter(ev =>
-    ev.titulo.toLowerCase().includes(termo)
-  );
-
-  if (resultados.length === 0) {
-    listbox.style.display = "none";
-    return;
+listbox.addEventListener("scroll", () => {
+  if (listbox.scrollTop + listbox.clientHeight >= listbox.scrollHeight - 30) {
+    adicionarSugestoes();
   }
-
-  resultados.slice(0, 10).forEach(ev => {
-    const item = document.createElement("div");
-    item.className = "listbox-item";
-    item.setAttribute("role", "option");
-
-    item.innerHTML = `
-      <div class="listbox-icon">
-      <img src="${ev.img}" class="listbox-icon" alt="">
-    </div>
-
-    <div class="listbox-conteudo">
-      <div class="listbox-categoria">${ev.titulo}</div>
-    </div>
-
-    <div class="listbox-data">
-      ${ev.data.toLocaleDateString("pt-BR")}
-    </div>
-  `;
-
-    item.addEventListener("click", () => {
-      dataAtual.setFullYear(ev.ano, ev.mes, 1);
-
-      atualizarTextoMesAno(dataAtual);
-      carregarEvents();
-
-      inputBusca.value = ev.titulo;
-      listbox.style.display = "none";
-    });
-
-    listbox.appendChild(item);
-  });
-
-  listbox.style.display = "block";
 });
 
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".search-container")) {
-    listbox.style.display = "none";
+    fecharSugestoes();
   }
 });

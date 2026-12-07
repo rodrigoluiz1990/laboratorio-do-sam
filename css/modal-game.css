@@ -1,4 +1,4 @@
-/* modal-global.css */
+/* modal-global.css: estilos compartilhados por todos os modais (.modal) */
 #gameModal {
   z-index: 1100;
 }
@@ -29,7 +29,8 @@
 .modal {
   display: none;
   position: fixed;
-  z-index: 100;
+  /* Acima do menu fixo (menu.css, z-index 1000) em qualquer largura. */
+  z-index: 1100;
   left: 0;
   top: 0;
   width: 100%;
@@ -71,6 +72,24 @@
 
 .modal .close:hover,
 .modal .close:focus {
-  color: black;
+  color: var(--accent);
   text-decoration: none;
+}
+
+.modal .close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ===================== RESPONSIVO ===================== */
+/* Antes em responsivo.css, agora vale para todas as páginas. */
+@media (max-width: 1200px) {
+  .modal-content {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-content button {
+    max-width: calc(100% - 20px);
+  }
 }

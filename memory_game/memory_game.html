@@ -1,8 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EY17XNV9RM"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-EY17XNV9RM');
+  </script>
+
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Super Jogo da Memória Pokémon</title>
+  <meta name="description" content="Jogo da memória com Pokémon: encontre todos os pares no menor tempo e com o menor número de movimentos.">
+  <link rel="canonical" href="https://rodrigoluiz1990.github.io/laboratorio-do-sam/memory_game/memory_game.html">
+  <link rel="icon" href="../Assets/logo-gs2.png" type="image/png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/menu.css">
@@ -25,7 +40,7 @@
       <option value="30">30</option>
       <option value="40">40</option>
       <option value="50">50</option>
-      <option value="81">81 (completo)</option>
+      <option value="77" data-completo>77 (completo)</option>
     </select>
     <button id="startBtn">Iniciar Jogo</button>
   </div>

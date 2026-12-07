@@ -15,7 +15,9 @@
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="../css/base.css">
+  <!-- Notícias desativadas: reative também o bloco no cabeçalho e o script news.js.
   <link rel="stylesheet" href="../css/news.css">
+  -->
   <link rel="stylesheet" href="../css/menu.css">
   <link rel="stylesheet" href="../css/modal-game.css">
   <link rel="stylesheet" href="../css/calendario.css">
@@ -24,6 +26,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="../Assets/logo-gs2.png" type="image/png">
   <title>Calendário Pokémon GO</title>
+  <meta name="description" content="Calendário de eventos de Pokémon GO: Dias Comunitários, raids, Horas de Holofote, Segundas Max, temporadas e Passe GO, com datas e horários.">
+  <link rel="canonical" href="https://rodrigoluiz1990.github.io/laboratorio-do-sam/Calendario/calendario.html">
   <script src="../componentes.js" defer></script>
 </head>
 
@@ -34,11 +38,13 @@
   <!-- Cabeçalho com título e mês atual -->
   <header>
 
+    <!-- Notícias desativadas enquanto a fonte externa estiver indisponível.
     <div class="news-ticker">
       <div class="news-track" id="news-track">
         <span id="loading-msg">Carregando notícias...</span>
       </div>
     </div>
+    -->
 
     <h1 style="margin-bottom: 10px;">Calendário de Eventos Pokémon GO</h1>
     <p id="mesAno" style="display: none;"></p>
@@ -106,14 +112,15 @@
 
   <!-- Caixa de busca de eventos -->
   <div class="search-container">
-    <input type="text" id="buscaEvento" class="search-input" placeholder="🔍 Buscar evento..." autocomplete="off">
-      <div id="listboxBusca" class="listbox-busca" role="listbox"></div>
-    <button id="btnBuscar" class="search-button">Buscar</button>
-    <button id="btnToggleFiltros" class="search-button">Filtros</button>
+    <input type="text" id="buscaEvento" class="search-input" placeholder="🔍 Buscar evento..." autocomplete="off"
+      role="combobox" aria-label="Buscar evento" aria-autocomplete="list" aria-expanded="false" aria-controls="listboxBusca">
+      <div id="listboxBusca" class="listbox-busca" role="listbox" aria-label="Sugestões de eventos"></div>
+    <button id="btnBuscar" class="search-button" type="button">Buscar</button>
+    <button id="btnToggleFiltros" class="search-button" type="button" aria-expanded="false" aria-controls="filtro-categorias">Filtros</button>
   </div>
 
-  <!-- Filtro por categoria -->
-  <div id="filtro-categorias" style="padding: 10px; text-align: center; display: none;"></div>
+  <!-- Filtro por categoria (exibido pelo botão Filtros) -->
+  <div id="filtro-categorias" role="group" aria-label="Filtrar por categoria" hidden></div>
 
   <!-- Labels dos dias da semana -->
   <div class="calendar-wrapper" role="region" aria-label="Calendário de eventos" aria-describedby="calendarScrollHint" tabindex="0">
@@ -135,7 +142,7 @@
 
   <script src="layoutCalendario.js"></script>
 
-  <!-- define dadosGlobais, carregarEvents() -->
+  <!-- define o estado compartilhado (dataAtual, termoBuscaGlobal, dadosGlobais) e carregarEvents() -->
   <script src="dados.js"></script>
 
   <script>
@@ -152,12 +159,13 @@
       dynamax: 'Dynamax',
       gigantamax: 'Gigantamax',
       max_monday: 'Segunda Max',
-      spotlights: 'Hora do Holofote'
+      spotlights: 'Hora do Holofote',
+      lua_cheia: 'Lua cheia'
       // adicione outras categorias que usar
     };
 
     // Carregar eventos do mês para o calendário (várias categorias)
-    const categorias = ['events', 'research', 'community_day', 'raid', 'raid_hour', 'raid_mega', 'raid_mega_super', 'raid_shadow', 'dynamax', 'gigantamax', 'max_monday', 'spotlights'];
+    const categorias = ['events', 'research', 'community_day', 'raid', 'raid_hour', 'raid_mega', 'raid_mega_super', 'raid_shadow', 'dynamax', 'gigantamax', 'max_monday', 'spotlights', 'lua_cheia'];
 
     // Função para formatar datas (dd/mm e hora:min)
     function formatarData(iso) {
@@ -211,11 +219,12 @@
           raid_shadow: 'icon-raid-shadow.png',
           dynamax: 'icon-dynamax.png',
           gigantamax: 'icon-gigantamax.png',
+          lua_cheia: 'icon-lua-cheia.png',
           // você pode adicionar outros aqui conforme necessário
         };
 
         icon.src = `../Assets/${iconesCategorias[cat] || 'icon-default.png'}`;
-        icon.alt = nomeAmigavel;
+        icon.alt = ''; // decorativo: o nome já aparece no texto ao lado
 
         const span = document.createElement('span');
         span.textContent = nomeAmigavel;
@@ -243,26 +252,51 @@
       });
     }
 
-    // Função para renderizar o calendário
-    function renderizarCalendario() {
+    // Abreviações exibidas no rótulo do dia no layout em linhas (sem a linha de dias da semana)
+    const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    // Monta o card de um evento sem interpretar os dados do JSON como HTML
+    function criarElementoEvento(ev) {
+      const div = document.createElement('div');
+      if (ev.categoria === 'lua_cheia') div.classList.add('lua-cheia');
+      div.classList.add('event');      // para aplicar o filtro
+      div.setAttribute('data-categoria', ev.categoria);      // para o filtro saber a qual categoria pertence
+
+      const link = linkSeguro(ev.link);
+      let destino = div;
+      if (link) {
+        destino = criarLinkExterno(link);
+        div.appendChild(destino);
+      }
+
+      const src = imagemSegura(ev.img);
+      if (src) {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        destino.appendChild(img);
+      }
+
+      const titulo = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = ev.categoria === 'lua_cheia' ? `${ev.texto.titulo} ${ev.texto.horario}` : ev.texto.titulo;
+      titulo.appendChild(strong);
+      destino.appendChild(titulo);
+
+      if (ev.categoria !== 'lua_cheia') {
+        const horario = document.createElement('div');
+        horario.className = 'event-time';
+        horario.textContent = ev.texto.horario;
+        destino.appendChild(horario);
+      }
+
+      return div;
+    }
+
+    // Função para renderizar o calendário (cabeçalho e selects são atualizados por atualizarTextoMesAno)
+    function renderizarCalendario(ano = dataAtual.getFullYear(), mes = dataAtual.getMonth()) {
       const container = document.getElementById('calendario');
-      const mesAno = document.getElementById('mesAno');
       container.innerHTML = '';
-
-      const ano = dataAtual.getFullYear();
-      const mes = dataAtual.getMonth();
-
-      // 🔄 SINCRONIZA TÍTULO, SELECTS E TEXTO DO MÊS/ANO
-      const nomesMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-
-      mesAno.textContent = `${nomesMeses[mes]} de ${ano}`;
-      mesAno.style.display = "block";
-
-      const selectMes = document.getElementById("selectMes");
-      const selectAno = document.getElementById("selectAno");
-
-      if (selectMes) selectMes.value = mes + 1;
-      if (selectAno) selectAno.value = ano;
 
       const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
       const diasNoMes = new Date(ano, mes + 1, 0).getDate();
@@ -284,8 +318,16 @@
 
         const rotulo = document.createElement('div');
         rotulo.className = 'day-label';
-        rotulo.textContent = dia;
+        const diaSemana = document.createElement('span');
+        diaSemana.className = 'day-weekday';
+        diaSemana.textContent = diasSemana[dataLocal.getDay()];
+        const numero = document.createElement('span');
+        numero.className = 'day-number';
+        numero.textContent = dia;
+        rotulo.appendChild(diaSemana);
+        rotulo.appendChild(numero);
         celula.appendChild(rotulo);
+
 
         // Verifica se é o dia atual e aplica classe especial
         const hoje = new Date();
@@ -300,33 +342,13 @@
         // Adicionar eventos do dia, se houver
         if (events[dataStr]) {
           events[dataStr].forEach(ev => {
-            const div = document.createElement('div');
-            div.classList.add('event');      // para aplicar o filtro
-            div.setAttribute('data-categoria', ev.categoria);      // para o filtro saber a qual categoria pertence
-
-            if (ev.link) {
-              div.innerHTML = `
-                <a href="${ev.link}" target="_blank" style="color: inherit; text-decoration: none;">
-                  <img src="${ev.img}" alt="">
-                  <div><strong>${ev.texto.titulo}</strong></div>
-                  <div class="event-time">${ev.texto.horario}</div>
-                </a>
-              `;
-            } else {
-              div.innerHTML = `
-                <img src="${ev.img}" alt="">
-                <div><strong>${ev.texto.titulo}</strong></div>
-                <div class="event-time">${ev.texto.horario}</div>
-              `;
-            }
-
-            celula.appendChild(div);
+            celula.appendChild(criarElementoEvento(ev));
           });
 
-          // Destacar o dia se algum evento contiver o termo buscado
-          if (termoBuscaGlobal && events[dataStr]) {
+          // Destacar o dia se algum evento corresponder ao termo buscado (mesma regra do filtro)
+          if (termoBuscaGlobal) {
             const encontrou = events[dataStr].some(ev =>
-              ev.texto.titulo.toLowerCase().includes(termoBuscaGlobal.toLowerCase())
+              correspondeBusca(ev.textoBusca, termoBuscaGlobal)
             );
             if (encontrou) {
               celula.classList.add('encontrado');
@@ -342,19 +364,18 @@
     }
 
 
-    // Carrega os eventos na inicialização
+    // Os filtros existem antes da primeira carga de eventos
     gerarCheckboxesCategorias(categorias);
-    carregarEvents();
 
-  </script>
-
-  <script>
-    var dataAtual = new Date();
   </script>
 
   <script src="controleCalendario.js"></script>
   <script>
-    inicializarControleCalendario(carregarEvents);
+    // Primeira carga só depois de todos os scripts (inclusive a busca) e dos controles prontos
+    document.addEventListener('DOMContentLoaded', () => {
+      inicializarControleCalendario(carregarEvents);
+      carregarEvents();
+    });
   </script>
 
   <script src="buscaEventos.js"></script>
@@ -375,7 +396,7 @@
   </ul>
   
   <!-- Corrigido: Adicionado o atributo "download" e removida a tag </a> extra -->
-  <a class="apk-download" href="https://github.com/rodrigoluiz1990/MewName/releases/download/v1.0.32/MewName-v1.0.32.apk" download="MewName-v1.0.32.apk" rel="noopener noreferrer">
+  <a class="apk-download" href="https://github.com/rodrigoluiz1990/MewName/releases/download/v1.0.36/MewName-v1.0.36.apk" download="MewName-v1.0.36.apk" rel="noopener noreferrer">
     <i class="fa-solid fa-download" aria-hidden="true"></i>
     Baixar última versão
   </a>
@@ -383,7 +404,9 @@
     <p class="apk-help">Se o download não iniciar automaticamente, verifique as permissões do seu navegador.</p>
   </aside>
 
+  <!-- Notícias desativadas: evita consultas ao feed externo.
   <script src="news.js"></script>
+  -->
   <script src="notificacoes.js"></script>
 
 </body>

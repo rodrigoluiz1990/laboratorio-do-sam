@@ -8,13 +8,16 @@
     --accent: #ffd34d;
     --accent2: #8bd17c;
     --card: #1d1d1d;
+    --grid-gap: 10px;
+    --board-size: 300px;
     --radius: 16px;
     --shadow: 0 10px 30px rgba(0,0,0,.35);
-  
+
     --text-base: 16px;
     --text-small: 14px;
     --text-large: 1.6rem;
     --maxw: 1000px;
+    font-synthesis-weight: none;
   }
   
   /* Reset básico */

@@ -47,7 +47,6 @@ p.lead {
 .poke-img {
     max-width: 100%;
     max-height: 300px;
-    opacity: 0;
     transition: opacity 0.4s ease, filter 0.35s ease, transform 0.35s ease;
     filter: brightness(0) saturate(100%) drop-shadow(0 8px 18px rgba(0,0,0,0.7));
     opacity: 1;
@@ -74,6 +73,7 @@ p.lead {
 .input-wrap {
     margin-top: 14px;
     display: flex;
+    flex-wrap: wrap; /* em telas estreitas os botões descem para a linha de baixo */
     gap: 8px;
 }
 

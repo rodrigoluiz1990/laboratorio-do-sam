@@ -7,21 +7,8 @@
     margin: 20px 0;
   }
 
-/* Variáveis globais */
-:root {
-    --bg: #0f0f0f;
-    --fg: #f5f5f5;
-    --muted: #b7b7b7;
-    --accent: #ffd34d;
-    --accent2: #8bd17c;
-    --card: #1d1d1d;
-    --grid-gap: 10px;
-    --board-size: 300px;
-    --radius: 16px;
-    --shadow: 0 10px 30px rgba(0,0,0,.35);
-    font-synthesis-weight: none;
-  }
-  
+/* As variáveis globais ficam em base.css, carregado antes deste arquivo. */
+
   /* Reset e base */
   * { box-sizing: border-box; }
   html, body { 
@@ -53,6 +40,9 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    width: 100%;
+    color: inherit;
+    font: inherit;
     padding: 14px;
     background: var(--card);
     border: 2px solid #2a2a2a;
@@ -62,9 +52,22 @@
     box-shadow: var(--shadow);
   }
   
-  .thumb:hover {
+  .thumb:hover,
+  .thumb:focus-visible {
     transform: translateY(-2px);
     border-color: var(--accent);
+    filter: none; /* anula o brilho de button:hover em base.css */
+  }
+
+  .thumb:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .puzzle-status {
+    min-height: 1.5em;
+    text-align: center;
+    color: var(--accent);
   }
   
   .thumb img {
@@ -100,12 +103,29 @@
   
   .tile {
     position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
     background-repeat: no-repeat;
     cursor: grab;
     transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     box-sizing: border-box;
     image-rendering: -webkit-optimize-contrast;
     outline: 2px solid transparent; /* prepara para o contorno */
+  }
+
+  .tile:hover {
+    filter: none; /* anula o brilho de button:hover em base.css */
+  }
+
+  .tile:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
   }
 
   .tile.selected {
@@ -150,44 +170,14 @@
   
   .btn:hover, #btnReset:hover { filter: brightness(1.05); }
 
-  /* Estilos do Modal */
-  .modal {
-    display: none;
-    position: fixed;
-    z-index: 100;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-  }
-
-  .modal-content {
-    background-color: var(--card);
-    margin: 10% auto;
-    padding: 25px;
-    border-radius: var(--radius);
-    max-width: 500px;
-    width: 90%;
-    border: 2px solid var(--accent);
-    box-shadow: var(--shadow);
-    position: relative;
-    animation: modalFadeIn 0.3s ease-out;
-  }
-
-  @keyframes modalFadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(-50px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .close-modal {
+  /* Modal de ajuda: .modal e .modal-content vêm de modal-game.css */
+  .modal-content .close-modal {
     color: var(--muted);
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
     font-size: 28px;
     font-weight: bold;
     position: absolute;
@@ -196,8 +186,14 @@
     cursor: pointer;
   }
 
-  .close-modal:hover {
+  .modal-content .close-modal:hover,
+  .modal-content .close-modal:focus {
     color: var(--accent);
+  }
+
+  .modal-content .close-modal:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   /* Estilo do botão de ajuda */
@@ -225,14 +221,14 @@
   
 /* Responsivo para telas pequenas */
 @media (max-width: 1200px) {
-  :root {
+  .board-wrap {
     --board-size: min(90vw, 90vh - 120px);
   }
 
+  /* Sem espaço entre as peças: o recorte da imagem assume peças coladas */
   #puzzleBoard {
     width: var(--board-size);
     height: var(--board-size);
-    gap: var(--tile-gap);
     border-radius: 14px;
   }
 

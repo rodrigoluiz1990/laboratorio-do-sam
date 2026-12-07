@@ -1,9 +1,13 @@
 {
   "2016": {
     "events": [
-      {"titulo":"Evento de Natal 2016 (Parte 2)","inicio":"2016-12-30T00:00:00","fim":"2017-01-08T23:59:00","link":"https://pokemongohub.net/post/uncategorized/niantic-announces-pokemon-go-christmas-event-guide-2016/"},
-      {"titulo":"Evento de Natal 2016 (Parte 1)","inicio":"2016-12-25T00:00:00","fim":"2017-01-03T23:59:00","link":"https://pokemongohub.net/post/uncategorized/niantic-announces-pokemon-go-christmas-event-guide-2016/"},
-      {"titulo":"Evento de Ação de Graças 2016","inicio":"2016-11-23T00:00:00","fim":"2016-11-30T23:59:00","link":"https://pokemongohub.net/post/news/pokemon-go-thanksgiving-event-announced-double-xp-stardust-november-23rd-30th/"},
+      {"titulo":"Evento de Natal 2016 (Parte 2)","inicio":"2016-12-30T00:00:00","fim":"2017-01-08T23:59:00","link":"https://pokemongo.com/news/holiday2016"},
+      {"titulo":"Evento de Natal 2016 (Parte 1)","inicio":"2016-12-25T00:00:00","fim":"2017-01-03T23:59:00","link":"https://pokemongo.com/news/holiday2016"},
+      {"titulo":"Pikachu festivo 2016","inicio":"2016-12-12T00:00:00","fim":"2017-01-03T23:59:00","link":"https://pokemongo.com/news/johto-holiday"},
+      {"titulo":"Evento de Ação de Graças 2016","inicio":"2016-11-22T22:00:00","fim":"2016-11-29T22:00:00","link":"https://pokemongo.com/news/celebration-nov2016"},
+      {"titulo":"Evento de Lapras (Iwate, Miyagi e Fukushima, Japão)","inicio":"2016-11-11T00:00:00","fim":"2016-11-22T23:59:00","link":"https://pokemongo.fandom.com/wiki/Lapras_Event"},
+      {"titulo":"Celebração dos Bônus Diários","inicio":"2016-11-07T00:00:00","fim":"2016-11-11T23:59:00","link":"https://pokemongo.com/news/daily-bonus-bonus"},
+      {"titulo":"Halloween 2016","inicio":"2016-10-26T00:00:00","fim":"2016-11-01T23:59:00","link":"https://pokemongo.com/news/halloween2016"},
       {"titulo":"Lançamento do Pokémon GO no Brasil","inicio":"2016-08-03T18:30:00","fim":"2016-08-03T18:30:00","link":"https://g1.globo.com/tecnologia/games/noticia/2016/08/pokemon-go-comeca-funcionar-no-brasil.html","img":"../Assets/icon-go-2016.png"}
     ]
   }

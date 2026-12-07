@@ -19,6 +19,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="../Assets/logo-gs2.png" type="image/png">
   <title>Avaliação Conta Pokémon GO</title>
+  <meta name="description" content="Calcule um valor estimado para sua conta de Pokémon GO a partir de XP, poeira estelar, shinies, lendários, míticos, regionais e outros itens.">
+  <link rel="canonical" href="https://rodrigoluiz1990.github.io/laboratorio-do-sam/Avaliacao/avaliacao_conta_pokemon_go.html">
   
   <!-- CSS específico para esta página -->
   <style>
@@ -117,7 +119,13 @@
       box-shadow: 0 0 0 3px var(--input-focus);
     }
 
-    .form-input[disabled] {
+    .form-input[aria-invalid="true"] {
+      border-color: #ef4444;
+    }
+
+    /* Resultado da avaliação (mesmo visual do antigo campo desabilitado) */
+    .form-output {
+      display: block;
       background: rgba(255, 255, 255, 0.1);
       color: var(--accent2);
       font-weight: bold;
@@ -125,8 +133,14 @@
       text-align: center;
     }
 
+    .form-output.erro {
+      color: #ef4444;
+      font-size: var(--text-base);
+    }
+
     /* Checkbox personalizado */
     .checkbox-container {
+      position: relative;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -143,8 +157,18 @@
       transition: all 0.2s ease;
     }
 
-    input[type="checkbox"] {
-      display: none;
+    /* Escondido visualmente, mas continua focável e lido por leitores de tela */
+    .checkbox-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+    }
+
+    .checkbox-input:focus-visible + .checkbox-custom {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--input-focus);
     }
 
     input[type="checkbox"]:checked + .checkbox-custom {
@@ -272,94 +296,94 @@
         <div class="form-card">
           <h1 class="form-title">Avaliação de Conta Pokémon GO</h1>
           
-          <form id="formulario">
+          <form id="formulario" novalidate>
             <div class="form-group">
-              <label class="form-label">Pontos de experiência:</label>
-              <input type="text" name="xp" class="form-input" placeholder="Ex: 5000000">
+              <label class="form-label" for="xp">Pontos de experiência:</label>
+              <input type="text" id="xp" name="xp" class="form-input" inputmode="numeric" placeholder="Ex: 5.000.000">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Pokémon 100% IV:</label>
-              <input type="number" name="iv100" class="form-input" placeholder="0">
+              <label class="form-label" for="iv100">Pokémon 100% IV:</label>
+              <input type="number" id="iv100" name="iv100" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Poeira estelar:</label>
-              <input type="text" name="stardust" class="form-input" placeholder="Ex: 1000000">
+              <label class="form-label" for="stardust">Poeira estelar:</label>
+              <input type="text" id="stardust" name="stardust" class="form-input" inputmode="numeric" placeholder="Ex: 1.000.000">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Pokémons com traje:</label>
-              <input type="number" name="traje" class="form-input" placeholder="0">
+              <label class="form-label" for="traje">Pokémons com traje:</label>
+              <input type="number" id="traje" name="traje" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Insígnias de evento:</label>
-              <input type="number" name="insignia" class="form-input" placeholder="0">
+              <label class="form-label" for="insignia">Insígnias de evento:</label>
+              <input type="number" id="insignia" name="insignia" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Regionais exclusivos:</label>
-              <input type="number" name="regionais" class="form-input" placeholder="0">
+              <label class="form-label" for="regionais">Regionais exclusivos:</label>
+              <input type="number" id="regionais" name="regionais" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Lendários:</label>
-              <input type="number" name="lendario" class="form-input" placeholder="0">
+              <label class="form-label" for="lendario">Lendários:</label>
+              <input type="number" id="lendario" name="lendario" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Shiny:</label>
-              <input type="number" name="shiny" class="form-input" placeholder="0">
+              <label class="form-label" for="shiny">Shiny:</label>
+              <input type="number" id="shiny" name="shiny" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">
+              <label class="form-label" for="conta2016">
                 Conta criada em 2016
                 <span class="info-tooltip">
-                  <i class="fas fa-info-circle"></i>
+                  <i class="fas fa-info-circle" aria-hidden="true"></i>
                   <span class="tooltip-text">Contas de 2016 recebem um bônus especial na avaliação</span>
                 </span>
               </label>
               <label class="checkbox-container">
-                <input type="checkbox" name="conta2016">
-                <span class="checkbox-custom"></span>
+                <input type="checkbox" id="conta2016" name="conta2016" class="checkbox-input">
+                <span class="checkbox-custom" aria-hidden="true"></span>
               </label>
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Pokémons míticos:</label>
-              <input type="number" name="mitico" class="form-input" placeholder="0">
+              <label class="form-label" for="mitico">Pokémons míticos:</label>
+              <input type="number" id="mitico" name="mitico" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Pokémons de eventos exclusivos:</label>
-              <input type="number" name="exclusivo" class="form-input" placeholder="0">
+              <label class="form-label" for="exclusivo">Pokémons de eventos exclusivos:</label>
+              <input type="number" id="exclusivo" name="exclusivo" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Pokémons com efeito de aventura:</label>
-              <input type="number" name="efeito" class="form-input" placeholder="0">
+              <label class="form-label" for="efeito">Pokémons com efeito de aventura:</label>
+              <input type="number" id="efeito" name="efeito" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Espaço de Pokémon:</label>
-              <input type="number" name="espaco_pokemon" class="form-input" placeholder="0">
+              <label class="form-label" for="espaco_pokemon">Espaço de Pokémon:</label>
+              <input type="number" id="espaco_pokemon" name="espaco_pokemon" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Espaço de Itens:</label>
-              <input type="number" name="espaco_itens" class="form-input" placeholder="0">
+              <label class="form-label" for="espaco_itens">Espaço de Itens:</label>
+              <input type="number" id="espaco_itens" name="espaco_itens" class="form-input" min="0" step="1" placeholder="0">
             </div>
-            
+
             <div class="form-group">
-              <label class="form-label">Valor estimado:</label>
-              <input type="text" name="valor" class="form-input" disabled placeholder="Clique em Avaliar">
+              <span class="form-label" id="resultadoRotulo">Valor estimado:</span>
+              <output id="resultado" name="valor" class="form-input form-output" aria-live="polite" aria-labelledby="resultadoRotulo">Clique em Avaliar</output>
             </div>
-            
+
             <div class="button-container">
-              <button type="button" class="evaluate-button" onclick="avaliar();">
-                <i class="fas fa-calculator"></i> Avaliar Conta
+              <button type="submit" class="evaluate-button">
+                <i class="fas fa-calculator" aria-hidden="true"></i> Avaliar Conta
               </button>
             </div>
           </form>
@@ -368,46 +392,8 @@
     </div>
   </div>
 
-  <!-- Script de avaliação (mantido do original) -->
-  <script type="text/javascript">
-    function avaliar() {
-      var f = document.getElementById("formulario");
-
-      var xp = +f.xp.value;
-      var iv100 = +f.iv100.value;
-      var stardust = +f.stardust.value;
-      var traje = +f.traje.value;
-      var insignia = +f.insignia.value;
-      var regionais = +f.regionais.value;
-      var lendario = +f.lendario.value;
-      var shiny = +f.shiny.value;
-      var conta2016 = f.conta2016.checked ? 1.5 : 0;
-      var mitico = +f.mitico.value;
-      var exclusivo = +f.exclusivo.value;
-      var efeito = +f.efeito.value;
-      var espaco_pokemon = +f.espaco_pokemon.value;
-      var espaco_itens = +f.espaco_itens.value;
-
-      var valor = (
-        (xp * 0.00002) +
-        (iv100 * 1) +
-        (stardust * 0.00010) +
-        (traje * 1) +
-        (insignia * 1) +
-        (regionais * 1) +
-        (lendario * 5) +
-        (shiny * 10) +
-        (conta2016) +
-        (mitico * 5) +
-        (exclusivo * 1.2) +
-        (efeito * 1.2) +
-        (espaco_pokemon * 0.076) +
-        (espaco_itens * 0.076)
-      );
-
-      f.valor.value = "R$ " + valor.toFixed(2);
-    }
-  </script>
+  <!-- Script de avaliação (mesmo cálculo do original) -->
+  <script src="avaliacao.js"></script>
 </body>
 
 </html>

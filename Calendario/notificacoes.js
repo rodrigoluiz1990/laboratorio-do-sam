@@ -16,8 +16,22 @@ function atualizarLabelToggle(mensagem) {
   toggleNotificacoes.setAttribute('aria-label', labelNotificacao.title);
 }
 
+// O armazenamento pode estar bloqueado (modo privado, cookies desativados): a preferência só não é lembrada.
 function salvarEstadoToggle() {
-  localStorage.setItem('notificacoesAtivas', toggleNotificacoes.checked ? '1' : '0');
+  try {
+    localStorage.setItem('notificacoesAtivas', toggleNotificacoes.checked ? '1' : '0');
+  } catch (erro) {
+    console.warn('Não foi possível salvar a preferência de notificações:', erro);
+  }
+}
+
+function lerEstadoSalvo() {
+  try {
+    return localStorage.getItem('notificacoesAtivas') === '1';
+  } catch (erro) {
+    console.warn('Não foi possível ler a preferência de notificações:', erro);
+    return false;
+  }
 }
 
 function notificacoesEstaoAtivas() {
@@ -37,26 +51,14 @@ function desativarNotificacoes(mensagem) {
   atualizarLabelToggle(mensagem);
 }
 
-// Não depende do cache da busca, que pode ainda estar vazio ou em carregamento.
+// Não depende do cache da busca, que pode ainda estar vazio ou em carregamento,
+// mas usa o cache por ano de dados.js (cada arquivo é buscado uma única vez).
 async function carregarDadosNotificacoes() {
-  if (typeof Android !== 'undefined' && typeof Android.getJson === 'function') {
-    try {
-      return JSON.parse(Android.getJson());
-    } catch (erro) {
-      console.warn('Erro ao carregar notificações via Android:', erro);
-    }
-  }
-  async function lerJson(url) {
-    const resposta = await fetch(url);
-    if (!resposta.ok) throw new Error(`Não foi possível carregar ${url}`);
-    return resposta.json();
-  }
-  const { anos } = await lerJson('../Calendario/anos.json');
+  const android = lerDadosAndroid();
+  if (android) return android;
+  const anos = await carregarListaAnos();
   const anoAtual = new Date().getFullYear();
-  const blocos = await Promise.all(anos.filter(ano => ano >= anoAtual).map(async ano => {
-    const dados = await lerJson(`../Calendario/${ano}.json`);
-    return [ano, dados[ano] || dados];
-  }));
+  const blocos = await Promise.all(anos.filter(ano => ano >= anoAtual).map(async ano => [ano, await carregarAno(ano)]));
   return Object.fromEntries(blocos);
 }
 
@@ -64,27 +66,18 @@ function coletarEventosNotificacoes(dados, raidsData, meta) {
   const eventos = [];
   const vistos = new Set();
   const agora = Date.now();
-  for (const bloco of Object.values(dados || {})) {
-    for (const [categoria, lista] of Object.entries(bloco || {})) {
-      if (!Array.isArray(lista)) continue;
-      for (const original of lista) {
-        const base = categoria === 'raid_hour' ? 'raid' : categoria;
-        const info = original.ref ? buscarPorRef(raidsData?.[base], original.ref) : original;
-        if (!info) continue;
-        const titulo = (original.titulo_alt || original.titulo || info.titulo || '').trim();
-        const inicio = Date.parse(original.inicio);
-        const fim = Date.parse(original.fim);
-        // Modelos incompletos permanecem nos arquivos, mas não geram alertas.
-        if (!titulo || !Number.isFinite(inicio) || !Number.isFinite(fim) || fim < inicio || inicio <= agora) continue;
-        const chave = JSON.stringify([categoria, titulo, inicio]);
-        if (vistos.has(chave)) continue;
-        vistos.add(chave);
-        eventos.push({
-          titulo, inicio, chave,
-          img: resolverImagemEvento(original, info, categoria, meta?.meta?.categorias) || '../Assets/icon-event2.png',
-        });
-      }
-    }
+  // Mesmo coletor do calendário e da busca: ignora modelos, refs inexistentes e datas inválidas,
+  // e a lua cheia já vem no horário local do pico (normalizarLuaCheia).
+  for (const evento of coletarEventos(dados, { raidsData, metaCategorias: meta?.meta?.categorias })) {
+    const inicio = evento.inicio.getTime();
+    if (!evento.titulo || inicio <= agora) continue;
+    const chave = JSON.stringify([evento.categoria, evento.titulo, inicio]);
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    eventos.push({
+      titulo: evento.titulo, inicio, chave,
+      img: imagemSegura(evento.img) || '../Assets/icon-event2.png',
+    });
   }
   return eventos.sort((a, b) => a.inicio - b.inicio);
 }
@@ -170,7 +163,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   toggleNotificacoes.disabled = !suportaNotificacoes();
   toggleNotificacoes.checked = suportaNotificacoes()
     && Notification.permission === 'granted'
-    && localStorage.getItem('notificacoesAtivas') === '1';
+    && lerEstadoSalvo();
   salvarEstadoToggle();
   atualizarLabelToggle(suportaNotificacoes() ? undefined : 'Este navegador não oferece suporte a notificações.');
   toggleNotificacoes.addEventListener('change', () => {

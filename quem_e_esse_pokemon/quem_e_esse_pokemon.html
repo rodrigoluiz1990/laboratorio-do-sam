@@ -17,13 +17,14 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/menu.css">
   <link rel="stylesheet" href="../css/modal-game.css">
-  <link rel="stylesheet" href="../css/puzzle.css">
   <link rel="stylesheet" href="../quem_e_esse_pokemon/quem_e_esse_pokemon.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="../Assets/logo-gs2.png" type="image/png">
 
   <title>Quem é esse Pokémon?</title>
+  <meta name="description" content="Quem é esse Pokémon? Adivinhe o Pokémon pela silhueta, com todas as gerações, de Bulbasaur até a nona geração.">
+  <link rel="canonical" href="https://rodrigoluiz1990.github.io/laboratorio-do-sam/quem_e_esse_pokemon/quem_e_esse_pokemon.html">
 
   <script src="../componentes.js" defer></script>
 </head>
@@ -44,8 +45,9 @@
         </div>
 
         <div class="input-wrap">
-          <input id="answerInput" type="text" placeholder="Digite o nome..." disabled />
+          <input id="answerInput" type="text" placeholder="Digite o nome..." aria-label="Nome do Pokémon (em inglês)" disabled />
           <button id="submitBtn" class="primary" disabled>Enviar</button>
+          <button id="revealBtn" class="primary" disabled>Revelar</button>
           <button id="nextBtn" class="primary" disabled>Próximo</button>
         </div>
         <div id="feedback" class="feedback" role="status" aria-live="polite">Carregando Pokémon...</div>

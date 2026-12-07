@@ -12,9 +12,18 @@
   align-items: center;      /* centraliza horizontalmente */
 }
 
+/* Mais específico que "p, span, li" de base.css, para herdar o tamanho e a cor do rodapé */
 .site-footer p {
   margin: 5px 0;
   line-height: 1.4;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Créditos das fontes de dados: mesma cor do texto do rodapé, sublinhado como indicação de link */
+.site-footer a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 
@@ -23,7 +32,7 @@
 @media (max-width: 1200px) {
 
   .site-footer {
-    font-size: 24px; /* aumenta a base */
+    font-size: 14px; /* era 24px, pensado para o html { font-size: 24px } removido de menu.css */
   }
 
 }

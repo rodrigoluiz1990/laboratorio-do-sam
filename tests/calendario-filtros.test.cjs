@@ -28,7 +28,6 @@ function iniciar() {
   const descendentes = el => el.children.flatMap(filho => [filho, ...descendentes(filho)]);
   const checkboxes = () => descendentes(obter('filtro-categorias')).filter(el => el.type === 'checkbox');
   const eventos = () => descendentes(obter('calendario')).filter(el => el.classList.contains('event'));
-  let filtrosNaInicializacao = 0;
   const ctx = vm.createContext({
     document: {
       getElementById: obter,
@@ -39,19 +38,23 @@ function iniciar() {
         throw new Error(`Seletor inesperado: ${seletor}`);
       },
     },
-    dataAtual: new Date(2026, 0, 1), events: {}, termoBuscaGlobal: '',
-    carregarEvents() { filtrosNaInicializacao = checkboxes().length; },
+    URL,
   });
+  // dados.js declara o estado compartilhado (events, dataAtual, termoBuscaGlobal) e a regra de busca.
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../Calendario/dados.js'), 'utf8'), ctx);
   const html = fs.readFileSync(path.join(__dirname, '../Calendario/calendario.html'), 'utf8');
   const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
-    .find(match => match[1].includes('function renderizarCalendario()'))[1];
+    .find(match => match[1].includes('function renderizarCalendario('))[1];
   vm.runInContext(script, ctx);
+  // Os checkboxes são gerados de forma síncrona, antes da primeira carga (DOMContentLoaded).
+  const filtrosNaInicializacao = checkboxes().length;
   function renderizar(ano = 2026, mes = 1) {
     ctx.dataAtual = new Date(ano, mes - 1, 1);
-    ctx.events = { [`${ano}-${String(mes).padStart(2, '0')}-15`]: ['raid', 'events'].map(categoria => ({
+    ctx.eventosTeste = { [`${ano}-${String(mes).padStart(2, '0')}-15`]: ['raid', 'events'].map(categoria => ({
       categoria, texto: { titulo: 'Evento de teste', horario: '18:00' }, img: 'teste.png',
+      textoBusca: `evento de teste ${categoria}`,
     })) };
-    vm.runInContext('renderizarCalendario()', ctx);
+    vm.runInContext('events = eventosTeste; renderizarCalendario()', ctx);
   }
   function marcar(categoria, checked) {
     const checkbox = checkboxes().find(cb => cb.value === categoria);
@@ -97,4 +100,16 @@ test('renderização com busca ativa respeita os filtros existentes', () => {
   app.renderizar(2025, 9);
   assert.equal(app.eventos().find(ev => ev.getAttribute('data-categoria') === 'raid').style.display, 'none');
   assert.equal(app.eventos().find(ev => ev.getAttribute('data-categoria') === 'events').style.display, '');
+});
+
+test('destaque do dia usa a mesma regra do filtro (categoria e apelidos)', () => {
+  const app = iniciar();
+  const destacados = () => app.ctx.document.getElementById('calendario').children.filter(el => el.classList.contains('encontrado')).length;
+  app.ctx.termoBuscaGlobal = 'raid';
+  app.renderizar();
+  assert.equal(destacados(), 1);
+  app.ctx.termoBuscaGlobal = 'ursaluna';
+  app.renderizar();
+  assert.equal(destacados(), 0);
+  assert.ok(app.ctx.correspondeBusca(app.ctx.textoBuscaEvento(['Lua Cheia'], 'lua_cheia'), 'Ursaluna'));
 });

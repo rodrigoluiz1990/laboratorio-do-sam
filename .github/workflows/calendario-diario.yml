@@ -1,0 +1,158 @@
+name: Consultar eventos do calendario
+
+on:
+  schedule:
+    # 09:17 UTC = 06:17 em Sao Paulo. Pode haver atraso no GitHub.
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+    inputs:
+      gerar_pr:
+        description: Gerar propostas em pull request (desmarcado = somente previa)
+        type: boolean
+        default: false
+
+# Sem permissoes por padrao; cada job declara somente o necessario.
+permissions: {}
+
+concurrency:
+  group: calendario-diario
+  cancel-in-progress: false
+
+jobs:
+  consultar:
+    # Ativar somente depois do teste local, criando esta variavel no repositorio.
+    if: github.event_name == 'workflow_dispatch' || vars.CALENDARIO_AUTOMACAO == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Testar
+        run: node tests/executar.cjs
+      - name: Consultar e validar propostas
+        # ScrapedDuck e a fonte principal; o HTML do Leek Duck, a reserva.
+        # Falha (exit 1 + ::error::) somente quando nenhuma das duas responde.
+        env:
+          APLICAR: ${{ github.event_name == 'schedule' || inputs.gerar_pr }}
+        shell: bash
+        run: |
+          if [ "$APLICAR" = "true" ]; then
+            node Calendario/scripts/sincronizar-eventos.mjs --aplicar
+          else
+            node Calendario/scripts/sincronizar-eventos.mjs
+          fi
+      - name: Testar os dados resultantes
+        run: node tests/executar.cjs
+      - name: Guardar previa e relatorio
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: calendario-previa
+          path: |
+            Calendario/importacoes/diaria/previa.json
+            Calendario/importacoes/diaria/relatorio.md
+            Calendario/importacoes/diaria/pendencias.md
+          if-no-files-found: warn
+      - name: Guardar proposta para o pull request
+        if: success() && (github.event_name == 'schedule' || inputs.gerar_pr)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: calendario-proposta
+          path: |
+            Calendario/20*.json
+            Calendario/automacao/estado.json
+            Calendario/importacoes/diaria/relatorio.md
+          if-no-files-found: error
+          retention-days: 3
+
+  pendencias:
+    # Mantem uma unica issue "Pendências do calendário" (rotulo calendario-pendencias):
+    # cria/reabre/atualiza quando ha pendencias e fecha quando nao ha. Sem checkout; so issues.
+    needs: consultar
+    if: needs.consultar.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - id: baixar
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: calendario-previa
+          path: previa
+      - name: Atualizar issue de pendencias
+        # O corpo e o pendencias.md gerado pela consulta: texto sanitizado em bloco de codigo, abaixo do limite do GitHub.
+        # Falta de permissao ou erro da API gera apenas aviso.
+        if: steps.baixar.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          titulo='Pendências do calendário'
+          rotulo='calendario-pendencias'
+          avisar() { echo "::warning title=Issue de pendencias::$1"; exit 0; }
+          [ -f previa/previa.json ] || avisar 'Previa ausente; issue nao alterada.'
+          gh label create "$rotulo" --color FBCA04 --description 'Pendencias da consulta diaria do calendario' >/dev/null 2>&1 || true
+          issue=$(gh issue list --label "$rotulo" --state all --limit 50 --json number,title,state \
+            --jq "map(select(.title == \"$titulo\")) | sort_by(.number) | .[0] | select(. != null) | \"\(.number) \(.state)\"") \
+            || avisar 'Sem permissao para consultar issues.'
+          numero=${issue%% *}; estado=${issue#* }
+          if [ -s previa/pendencias.md ]; then
+            if [ -z "$issue" ]; then
+              gh issue create --title "$titulo" --label "$rotulo" --body-file previa/pendencias.md >/dev/null || avisar 'Nao foi possivel criar a issue.'
+            else
+              if [ "$estado" != "OPEN" ]; then gh issue reopen "$numero" >/dev/null || avisar 'Nao foi possivel reabrir a issue.'; fi
+              gh issue edit "$numero" --body-file previa/pendencias.md >/dev/null || avisar 'Nao foi possivel atualizar a issue.'
+            fi
+          elif [ -n "$issue" ] && [ "$estado" = "OPEN" ]; then
+            gh issue close "$numero" --comment 'Sem pendencias na consulta mais recente.' >/dev/null || avisar 'Nao foi possivel fechar a issue.'
+          fi
+
+  pull-request:
+    # Unico job com escrita no repositorio; recebe apenas os arquivos gerados pela consulta.
+    needs: consultar
+    if: github.event_name == 'schedule' || inputs.gerar_pr
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.consultar.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: calendario-proposta
+          path: Calendario
+      - name: Criar ou atualizar pull request
+        # Com persist-credentials false, a action autentica o push com o proprio input token.
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: ${{ github.event.repository.default_branch }}
+          branch: automacao/eventos-calendario
+          title: Atualizar eventos e links do calendario
+          commit-message: Atualizar eventos e links confirmados pelas fontes
+          body-path: Calendario/importacoes/diaria/relatorio.md
+          draft: always-true
+          add-paths: |
+            Calendario/20*.json
+            Calendario/automacao/estado.json

@@ -3,12 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function criarElemento() {
+function criarElemento(tag = 'div') {
   const classes = new Set();
   const atributos = {};
   const listeners = {};
   return {
-    children: [], style: {}, dataset: {}, value: '', checked: false,
+    tagName: tag.toUpperCase(), children: [], style: {}, dataset: {}, value: '', checked: false,
     set innerHTML(valor) { this.children = []; },
     get className() { return [...classes].join(' '); },
     set className(valor) { classes.clear(); valor.split(/\s+/).filter(Boolean).forEach(nome => classes.add(nome)); },
@@ -22,11 +22,12 @@ function criarElemento() {
     getAttribute: nome => atributos[nome] ?? null,
     removeAttribute: nome => { delete atributos[nome]; },
     addEventListener(tipo, fn) { (listeners[tipo] ||= []).push(fn); },
-    async disparar(tipo) { for (const fn of listeners[tipo] || []) await fn({ target: this }); },
+    async disparar(tipo, extra = {}) { for (const fn of listeners[tipo] || []) await fn({ target: this, preventDefault() {}, ...extra }); },
   };
 }
 
-module.exports = async function iniciarCalendario({ toque = false } = {}) {
+// ajustarRespostas permite trocar os JSON servidos antes da inicialização.
+module.exports = async function iniciarCalendario({ toque = false, lua = false, ajustarRespostas, fetchAtrasado } = {}) {
   const raiz = path.resolve(__dirname, '../..');
   const html = fs.readFileSync(path.join(raiz, 'Calendario/calendario.html'), 'utf8');
   const elementos = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], criarElemento()]));
@@ -60,17 +61,21 @@ module.exports = async function iniciarCalendario({ toque = false } = {}) {
       raid: [{ ref: 'raid_teste', inicio, fim }],
     } };
   }
+  if (lua) respostas['2026.json']['2026'].lua_cheia = [{ titulo: 'Lua Cheia', inicio: '2026-11-24T11:53:00', fim: '2026-11-24T11:53:00', pico_utc: '2026-11-24T14:53:00Z' }];
+  if (ajustarRespostas) ajustarRespostas(respostas);
+  const requisicoes = [];
+  const aoCarregar = [];
   class Relogio extends Date {
     constructor(...args) { super(...(args.length ? args : [2026, 8, 8, 12])); }
     static now() { return new Relogio().getTime(); }
   }
   const contexto = vm.createContext({
-    Date: Relogio, dataAtual: new Relogio(),
+    Date: Relogio, URL,
     window: { matchMedia: () => media },
     document: {
       getElementById: obter,
       createElement: criarElemento,
-      addEventListener() {},
+      addEventListener(tipo, fn) { if (tipo === 'DOMContentLoaded') aoCarregar.push(fn); },
       querySelector: seletor => { assert.equal(seletor, '.calendar-wrapper'); return wrapper; },
       querySelectorAll(seletor) {
         if (seletor === '.layout-button') return botoes;
@@ -82,27 +87,35 @@ module.exports = async function iniciarCalendario({ toque = false } = {}) {
     console: { log() {}, info() {}, warn() {}, error: (...args) => erros.push(args.join(' ')) },
     alert: mensagem => avisos.push(mensagem),
     async fetch(url) {
-      const dados = respostas[path.basename(url)];
+      const nome = path.basename(url);
+      requisicoes.push(nome);
+      // fetchAtrasado(nome) pode devolver uma Promise para segurar a resposta.
+      if (fetchAtrasado) await fetchAtrasado(nome);
+      const dados = respostas[nome];
       return { ok: !!dados, json: async () => dados };
     },
   });
   const executar = codigo => vm.runInContext(codigo, contexto);
   const carregar = arquivo => executar(fs.readFileSync(path.join(raiz, 'Calendario', arquivo), 'utf8'));
+  const scriptInline = trecho => executar([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+    .find(m => m[1].includes(trecho))[1]);
   carregar('layoutCalendario.js');
   carregar('dados.js');
-  executar([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
-    .find(m => m[1].includes('function renderizarCalendario()'))[1]);
+  scriptInline('function renderizarCalendario(');
   carregar('controleCalendario.js');
-  executar('inicializarControleCalendario(carregarEvents)');
+  scriptInline('inicializarControleCalendario(carregarEvents)');
   carregar('buscaEventos.js');
+  // Mesma ordem do navegador: a primeira carga acontece no DOMContentLoaded.
+  for (const fn of aoCarregar) await fn();
   async function aguardar() {
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(erros, [], 'Erro inesperado no calendário');
   }
   await aguardar();
   return {
-    contexto, executar, obter, wrapper, botoes, eventos, checkboxes, avisos,
+    contexto, executar, obter, wrapper, botoes, eventos, checkboxes, avisos, requisicoes, aguardar, descendentes,
     async acionar(id, tipo, valor) { if (valor !== undefined) obter(id).value = valor; await obter(id).disparar(tipo); await aguardar(); },
+    async tecla(key) { await obter('buscaEvento').disparar('keydown', { key }); await aguardar(); },
     async filtrar(categoria, ativo) { const cb = checkboxes().find(el => el.value === categoria); cb.checked = ativo; await cb.disparar('change'); await aguardar(); },
     async layout(nome) { await botoes.find(el => el.dataset.layout === nome).disparar('click'); await aguardar(); },
     async mudarDispositivo(toque) { media.matches = toque; await media.disparar('change'); },

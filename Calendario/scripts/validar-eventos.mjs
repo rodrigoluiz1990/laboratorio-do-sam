@@ -4,6 +4,22 @@ import { fileURLToPath } from 'node:url';
 
 const objeto = valor => valor !== null && typeof valor === 'object' && !Array.isArray(valor);
 const texto = valor => typeof valor === 'string' && valor.trim().length > 0;
+// Os valores entram em atributos HTML entre aspas duplas no calendário.
+// Apóstrofos continuam aceitos em links: são válidos em URLs e existem em registros históricos.
+const proibidoLink = /["<>`\\\s]/, proibidoImagem = /["'<>`\\\s]/;
+export const CATEGORIAS_RAID = new Set(['raid', 'raid_hour', 'raid_mega', 'raid_mega_super', 'raid_shadow', 'dynamax', 'gigantamax']);
+export const linkPokebattler = link => typeof link === 'string' && link.startsWith('https://www.pokebattler.com/') && linkSeguro(link);
+
+export function linkSeguro(link) {
+  if (typeof link !== 'string' || proibidoLink.test(link)) return false;
+  try { return ['http:', 'https:'].includes(new URL(link).protocol); } catch { return false; }
+}
+
+export function imagemSegura(img) {
+  if (typeof img !== 'string' || proibidoImagem.test(img)) return false;
+  if (/^(?:\.\.\/)?Assets\/[^?#]+$/.test(img)) return !img.split('/').slice(img.startsWith('../') ? 1 : 0).some(parte => parte === '..' || parte === '.' || parte === '');
+  try { return new URL(img).protocol === 'https:'; } catch { return false; }
+}
 
 // Datas locais do calendário. Não permite a normalização silenciosa de 31/02.
 export function dataHoraValida(valor) {
@@ -32,10 +48,14 @@ export function validarCalendario(diretorio) {
   function validarLink(link, arquivo, campo, tipo = 'erros') {
     if (link === undefined || link === '') return;
     try {
-      if (typeof link !== 'string' || !['http:', 'https:'].includes(new URL(link).protocol)) throw new Error();
+      if (typeof link !== 'string' || !linkSeguro(link)) throw new Error();
     } catch {
-      registrar(tipo, arquivo, campo, 'O link deve ser uma URL HTTP ou HTTPS válida.');
+      registrar(tipo, arquivo, campo, 'O link deve ser uma URL HTTP ou HTTPS válida, sem aspas, espaços ou < >.');
     }
+  }
+  function validarImagem(img, arquivo, campo, tipo = 'erros') {
+    if (img === undefined || img === '') return;
+    if (!imagemSegura(img)) registrar(tipo, arquivo, campo, 'A imagem deve ser um caminho em ../Assets/ ou uma URL HTTPS, sem aspas, espaços ou < >.');
   }
 
   const indice = ler('anos.json');
@@ -72,6 +92,11 @@ export function validarCalendario(diretorio) {
           registrar('erros', 'raids.json', campo, 'A referência precisa de um nome e de um título válido.');
         }
         validarLink(dados?.link, 'raids.json', `${campo}.${ref}.link`);
+        // Regra do dono: o link do catálogo de raids aponta sempre para o Pokebattler (montagem de times).
+        if (objeto(dados) && !linkPokebattler(dados.link)) {
+          registrar('erros', 'raids.json', `${campo}.${ref}.link`, 'O link da raid deve apontar para o Pokebattler (https://www.pokebattler.com/…).');
+        }
+        validarImagem(dados?.img, 'raids.json', `${campo}.${ref}.img`);
       });
     }
   }
@@ -82,6 +107,9 @@ export function validarCalendario(diretorio) {
   }
   if (!indice.anos.length) registrar('erros', 'anos.json', '$.anos', 'A lista de anos está vazia.');
   const vistos = new Set();
+  // Mesmo registro em dois arquivos anuais: o calendário já carrega o ano anterior, então a cópia duplica o evento na tela.
+  const repetidos = new Map();
+  const nome = valor => String(valor || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   for (const ano of indice.anos) {
     if (!Number.isInteger(ano) || ano < 1000 || ano > 9999) {
       registrar('erros', 'anos.json', '$.anos', `Ano inválido: ${JSON.stringify(ano)}.`);
@@ -145,7 +173,22 @@ export function validarCalendario(diretorio) {
             registrar(tipo, arquivo, campo, `O intervalo do evento não alcança o ano ${ano}.`);
           }
         }
+        if (evento.modelo !== true && (evento.ref || evento.titulo)) {
+          const chave = JSON.stringify([categoria, evento.ref || nome(evento.titulo), evento.inicio, evento.fim]);
+          const outro = repetidos.get(chave);
+          if (outro !== undefined && outro !== ano) registrar('avisos', arquivo, campo, `Evento repetido também em ${outro}.json. Mantenha-o só no arquivo do ano em que começa (o calendário carrega o ano anterior).`);
+          else repetidos.set(chave, ano);
+        }
+        // Registro com ref em categoria de raid usa o link do catálogo (Pokebattler); um link próprio seria ignorado.
+        if (CATEGORIAS_RAID.has(categoria) && evento.ref !== undefined && evento.link !== undefined) {
+          registrar(tipo, arquivo, `${campo}.link`, 'Registro de raid com "ref" não deve ter "link": o link vem de raids.json (Pokebattler).');
+        }
         validarLink(evento.link, arquivo, `${campo}.link`, tipo);
+        validarImagem(evento.img, arquivo, `${campo}.img`, tipo);
+        // Aviso, não erro: há registros futuros aguardando o nome completo da fonte.
+        for (const chave of ['titulo', 'titulo_alt']) {
+          if (typeof evento[chave] === 'string' && /:\s*$/.test(evento[chave])) registrar('avisos', arquivo, `${campo}.${chave}`, 'Título incompleto: termina com ":".');
+        }
         if (evento.modelo === true) {
           const pendencias = resultado.avisos.splice(inicioAvisos);
           const detalhes = pendencias.map(item => `${item.campo}: ${item.mensagem}`).join(' ');

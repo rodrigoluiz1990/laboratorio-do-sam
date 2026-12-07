@@ -1,17 +1,4 @@
-/* ================= Variáveis globais ================= */
-:root {
-    --bg: #0f0f0f;
-    --fg: #f5f5f5;
-    --muted: #b7b7b7;
-    --accent: #ffd34d;
-    --accent2: #8bd17c;
-    --card: #1d1d1d;
-    --grid-gap: 10px;
-    --board-size: 300px;
-    --radius: 16px;
-    --shadow: 0 10px 30px rgba(0,0,0,.35);
-    font-synthesis-weight: none;
-  }
+/* As variáveis globais ficam em base.css, carregado antes deste arquivo. */
 
 /* ===================== MENU ICON ===================== */
 .menu-icon {
@@ -20,7 +7,7 @@
     cursor: pointer;
     transition: transform 0.2s ease;
 }
-  
+
 .menu-icon:hover {
     transform: scale(1.2);
 }
@@ -124,37 +111,61 @@
     background-color: #444;
 }
 
-/* Mostrar dropdown ao passar o mouse */
-.dropdown:hover .dropdown-menu {
+/* Mostrar dropdown ao passar o mouse ou ao navegar pelo teclado */
+.dropdown:hover .dropdown-menu,
+.dropdown:focus-within .dropdown-menu {
     display: flex;
 }
 
 
 /* ===================== RESPONSIVO ===================== */
+/* Regras compartilhadas por todas as páginas (antes ficavam em responsivo.css). */
 @media (max-width: 1200px) {
-
-    html {
-        font-size: 24px; /* aumenta a base */
-    }
 
     .navbar {
         flex-direction: column;
         align-items: center;
-        gap: 20px;
-    }
-
-    .navbar>ul {
-        display: flex;
-        gap: 10px;
-        align-items: center;
+        gap: 12px;
+        padding: 12px;
     }
 
     .navbar .logo {
-        font-size: 30px;
+        font-size: 22px;
+        white-space: normal;
+        text-align: center;
     }
 
     .navbar img {
-        width: 38px;
-        height: 38px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .navbar>ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .navbar ul li a {
+        min-height: 44px;
+        padding: 8px;
+        gap: 6px;
+    }
+
+    .dropdown-menu {
+        width: min(260px, calc(100vw - 24px));
+        min-width: 0;
+        max-height: 60vh;
+        overflow-y: auto;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .dropdown-menu li a {
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }

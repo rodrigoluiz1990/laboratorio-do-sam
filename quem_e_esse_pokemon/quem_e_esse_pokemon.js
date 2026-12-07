@@ -1,15 +1,30 @@
 (() => {
-  const TOTAL_POKEMON = 898;
+  // Espécies 1 a 1025 (até a 9ª geração).
+  const TOTAL_POKEMON = 1025;
   const TEMPO_LIMITE = 15000;
   const cachePokemon = new Map();
   let current = null;
   let carregando = false;
+  let encerrada = false;
 
   const pokeImg = document.getElementById('pokeImg');
   const nextBtn = document.getElementById('nextBtn');
   const submitBtn = document.getElementById('submitBtn');
+  const revealBtn = document.getElementById('revealBtn');
   const answerInput = document.getElementById('answerInput');
   const feedback = document.getElementById('feedback');
+
+  // Compara nomes ignorando acentos, maiúsculas, espaços e pontuação.
+  // ♀/♂ viram f/m para que "Nidoran♀", "nidoran f" e "nidoran-f" sejam iguais.
+  function normalizarNome(texto) {
+    return String(texto ?? '')
+      .replace(/♀/g, 'f')
+      .replace(/♂/g, 'm')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+  }
 
   // Busca somente a espécie sorteada e reutiliza os dados durante esta sessão.
   async function loadPokemon(id) {
@@ -25,12 +40,14 @@
       if (dados.id !== id || typeof dados.name !== 'string' || !dados.name.trim()) {
         throw new Error('Dados de Pokémon inválidos');
       }
-      const traduzido = Array.isArray(dados.names)
-        ? dados.names.find(n => n?.language?.name === 'pt')?.name
+      // A PokeAPI não tem nomes em português; os nomes oficiais no Brasil são os em inglês.
+      const nomeIngles = Array.isArray(dados.names)
+        ? dados.names.find(n => n?.language?.name === 'en')?.name
         : null;
       const pokemon = {
         id,
-        name: typeof traduzido === 'string' && traduzido.trim() ? traduzido : dados.name,
+        name: typeof nomeIngles === 'string' && nomeIngles.trim() ? nomeIngles : dados.name,
+        aceitos: [normalizarNome(nomeIngles), normalizarNome(dados.name)].filter(Boolean),
         file: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
       };
       cachePokemon.set(id, pokemon);
@@ -64,8 +81,10 @@
     if (carregando) return;
     carregando = true;
     current = null;
+    encerrada = false;
     nextBtn.disabled = true;
     submitBtn.disabled = true;
+    revealBtn.disabled = true;
     answerInput.disabled = true;
     answerInput.value = '';
     nextBtn.textContent = 'Próximo';
@@ -83,6 +102,7 @@
       current = pokemon;
       pokeImg.style.visibility = 'visible';
       submitBtn.disabled = false;
+      revealBtn.disabled = false;
       answerInput.disabled = false;
       feedback.textContent = '';
     } catch (erro) {
@@ -96,23 +116,39 @@
     }
   }
 
+  // Mostra o Pokémon e encerra a rodada (acerto ou desistência).
+  function revelar(texto, classe) {
+    encerrada = true;
+    feedback.textContent = texto;
+    feedback.className = classe ? `feedback ${classe}` : 'feedback';
+    pokeImg.classList.remove('hidden');
+    pokeImg.classList.add('revealed');
+    pokeImg.alt = current.name;
+    submitBtn.disabled = true;
+    revealBtn.disabled = true;
+    answerInput.disabled = true;
+    nextBtn.focus?.();
+  }
+
   function checkAnswer() {
-    if (carregando || !current) return;
-    const guess = answerInput.value.trim().toLowerCase();
+    if (carregando || !current || encerrada) return;
+    const guess = normalizarNome(answerInput.value);
     if (!guess) return;
-    if (guess === current.name.toLowerCase()) {
-      feedback.textContent = '✅ É o ' + current.name;
-      feedback.className = 'feedback correct';
-      pokeImg.classList.remove('hidden');
-      pokeImg.classList.add('revealed');
-      pokeImg.alt = current.name;
+    if (current.aceitos.includes(guess)) {
+      revelar('✅ É o ' + current.name, 'correct');
     } else {
       feedback.textContent = '❌ Tente novamente';
       feedback.className = 'feedback wrong';
     }
   }
 
+  function giveUp() {
+    if (carregando || !current || encerrada) return;
+    revelar('A resposta era: ' + current.name);
+  }
+
   submitBtn.addEventListener('click', checkAnswer);
+  revealBtn.addEventListener('click', giveUp);
   answerInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
   nextBtn.addEventListener('click', newRound);
   return newRound();

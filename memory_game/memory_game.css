@@ -1,18 +1,5 @@
-/* Variáveis globais */
-:root {
-    --bg: #0f0f0f;
-    --fg: #f5f5f5;
-    --muted: #b7b7b7;
-    --accent: #ffd34d;
-    --accent2: #8bd17c;
-    --card: #1d1d1d;
-    --grid-gap: 10px;
-    --board-size: 300px;
-    --radius: 16px;
-    --shadow: 0 10px 30px rgba(0,0,0,.35);
-    font-synthesis-weight: none;
-  }
-  
+/* As variáveis globais ficam em base.css, carregado antes deste arquivo. */
+
   body {
     margin: 0;
     font-family: 'Arial', sans-serif;
@@ -36,16 +23,22 @@ h1 {
     margin: 10px 0;
     font-weight: bold;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 20px;
 }
 
+/* Grade fluida: as cartas encolhem e quebram linha, sem estourar a largura da tela */
 #board {
+    --card-size: clamp(48px, 9vw, 110px);
+    --board-gap: 8px;
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-size), var(--card-size)));
     justify-content: center;
-    gap: 8px;
+    gap: var(--board-gap);
+    /* no máximo --cols colunas (definido pelo script) e nunca mais largo que a tela */
+    width: min(100% - 16px, calc(var(--cols, 15) * (var(--card-size) + var(--board-gap)) + 32px));
     margin: 20px auto;
-    max-width: 90vw;
     background: radial-gradient(circle at center, #2e2e2e, #1a1a1a);
     padding: 20px;
     border-radius: 20px;
@@ -54,28 +47,31 @@ h1 {
 
 /* Cada carta */
 .card {
-    width: 110px;
-    height: 110px;
+    width: var(--card-size);
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    color: inherit;
+    font: inherit;
     perspective: 1000px;
     cursor: pointer;
     border: 2px solid #2a2a2a;
     border-radius: var(--radius);
     background: linear-gradient(145deg, #2a2a2a, #1a1a1a); /* degrade para dar volume */
-    cursor: pointer;
     transition: transform .12s ease, border-color .2s ease, box-shadow .2s ease;
-    box-shadow: 
+    box-shadow:
       0 3px 6px rgba(0,0,0,0.3),   /* sombra principal */
       inset 0 2px 2px rgba(255,255,255,0.2), /* brilho interno */
       inset 0 -2px 4px rgba(0,0,0,0.4); /* sombra interna no fundo */
 }
-  
-.card:hover {
-  transform: translateY(-2px);
+
+.card:hover,
+.card:focus-visible {
   border-color: var(--accent);
   outline: 3px solid var(--accent); /* contorno amarelo */
-  box-shadow: 0 0 10px rgba(255, 211, 77, 0.5); /* efeito de brilho */
   transform: translateY(-4px) scale(1.02);
-  box-shadow: 
+  filter: none; /* anula o brilho de button:hover em base.css */
+  box-shadow:
     0 6px 12px rgba(0,0,0,0.4),
     inset 0 1px 2px rgba(255,255,255,0.2);
 }
@@ -87,7 +83,7 @@ h1 {
     transform-style: preserve-3d;
     transition: transform 0.5s;
     transform: translateY(2px) scale(0.98);
-    box-shadow: 
+    box-shadow:
       0 2px 4px rgba(0,0,0,0.3),
       inset 0 -1px 2px rgba(0,0,0,0.4);
 }
@@ -108,6 +104,13 @@ h1 {
 
 .card-front {
     transform: rotateY(180deg);
+}
+
+.card-front img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .card-back {

@@ -1,3 +1,13 @@
+/* O pico astronômico é uma referência, não uma janela garantida no jogo. */
+.event.lua-cheia {
+  background: #39334c;
+  border: 1px solid #c7b5ec;
+  border-radius: 8px;
+  padding: 6px;
+  color: #fff;
+  font-size: 0.85em;
+}
+
 /* Calendario do cabeçalho */
 .calendar-header {
   display: flex;
@@ -82,6 +92,12 @@ header p {
 
 .switch input:checked+.slider:before {
   transform: translateX(24px);
+}
+
+/* Foco visível pelo teclado (o input real é transparente) */
+.switch input:focus-visible+.slider {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 /* Controles do calendário (botões e destaques) */
@@ -240,8 +256,15 @@ header p {
   border-bottom: none;
 }
 
-.listbox-item:hover {
+.listbox-item:hover,
+.listbox-item[aria-selected="true"] {
   background: #f2f6ff;
+}
+
+/* Sugestão ativa pelo teclado */
+.listbox-item[aria-selected="true"] {
+  outline: 2px solid #4caf50;
+  outline-offset: -2px;
 }
 
 /* Ícone */
@@ -291,14 +314,30 @@ header p {
   color: white;
   transition: background-color 0.3s;
   user-select: none;
+  position: relative;
 }
 
 .filtro-item:hover {
   background-color: #333;
 }
 
+/* Visualmente oculto, mas acessível pelo teclado e por leitores de tela */
 .filtro-item input[type="checkbox"] {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filtro-item:has(input:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .filtro-item img {
@@ -324,6 +363,11 @@ header p {
   max-width: 1000px;
   margin: 10px auto;
   padding: 10px;
+}
+
+/* Alternado pelo botão Filtros (o display: flex acima anularia o hidden) */
+#filtro-categorias[hidden] {
+  display: none;
 }
 
 /* Labels dos dias da semana */
@@ -384,6 +428,11 @@ header p {
   color: #aaa;
   margin-bottom: 4px;
   align-self: flex-start;
+}
+
+/* Dia da semana no rótulo: só no layout em linhas, que oculta a linha de dias da semana */
+.day-weekday {
+  display: none;
 }
 
 /* Eventos dentro da célula */
@@ -720,6 +769,14 @@ header p {
   font-size: 20px;
   margin: 0;
   color: #ffcb05;
+  white-space: nowrap;
+}
+
+.calendar-wrapper[data-layout="linhas"] .day-weekday {
+  display: inline;
+  margin-right: 4px;
+  font-size: 14px;
+  color: #bbb;
 }
 
 .calendar-wrapper[data-layout="linhas"] .event {

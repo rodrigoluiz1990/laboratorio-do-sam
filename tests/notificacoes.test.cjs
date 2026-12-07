@@ -9,7 +9,7 @@ function evento(titulo, atraso = 10000) {
   return { titulo, inicio: new Date(INICIO + atraso).toISOString(), fim: new Date(INICIO + atraso + 3600000).toISOString() };
 }
 
-function iniciar({ permissao = 'granted', salva = '0', suporte = true } = {}) {
+function iniciar({ permissao = 'granted', salva = '0', suporte = true, armazenamentoBloqueado = false } = {}) {
   let agora = INICIO;
   let id = 0;
   let pedidosPermissao = 0;
@@ -41,7 +41,9 @@ function iniciar({ permissao = 'granted', salva = '0', suporte = true } = {}) {
     ...(suporte ? { Notification: Notificacao } : {}),
     console: { log() {}, warn() {}, info() {}, error() {} },
     alert: texto => alertas.push(texto),
-    localStorage: { getItem: chave => armazenamento.get(chave), setItem: (chave, valor) => armazenamento.set(chave, valor) },
+    localStorage: armazenamentoBloqueado
+      ? { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('SecurityError'); } }
+      : { getItem: chave => armazenamento.get(chave), setItem: (chave, valor) => armazenamento.set(chave, valor) },
     document: {
       getElementById(id) {
         return elementos[id] ||= { checked: false, setAttribute() {}, addEventListener(tipo, fn) { this[tipo] = fn; } };
@@ -198,6 +200,47 @@ test('falha ao carregar um ano é informada e permite tentar novamente', async (
   app.respostas['2027.json'] = { 2027: {} };
   await app.ligar();
   assert.equal(app.timers.size, 1);
+});
+
+test('modelos marcados com "modelo": true não geram alertas', async () => {
+  const app = iniciar();
+  await app.carregar();
+  app.agendar({ 2026: { events: [{ ...evento('Modelo completo'), modelo: true }, evento('Real')] } });
+  app.dispararTimer();
+  assert.equal(app.avisos.length, 1);
+  assert.match(app.avisos[0].body, /Real/);
+  assert.equal(app.timers.size, 0);
+});
+
+test('lua cheia é avisada no horário local do pico, não no horário de Brasília do arquivo', async () => {
+  const app = iniciar();
+  await app.carregar();
+  app.agendar({ 2026: { lua_cheia: [{
+    titulo: 'Lua Cheia', inicio: '2026-09-20T10:00:00', fim: '2026-09-20T10:00:00',
+    pico_utc: new Date(INICIO + 30 * 60000).toISOString(),
+  }] } });
+  const [timer] = app.timers.values();
+  assert.equal(timer.atraso, 30 * 60000);
+  app.dispararTimer();
+  assert.match(app.avisos[0].body, /Lua Cheia/);
+});
+
+test('armazenamento bloqueado não impede a inicialização nem a ativação', async () => {
+  const app = iniciar({ armazenamentoBloqueado: true });
+  await app.carregar();
+  assert.equal(app.elementos.toggleNotificacoes.checked, false);
+  await app.ligar();
+  assert.equal(app.timers.size, 1);
+});
+
+test('arquivos anuais são buscados uma única vez entre ativações', async () => {
+  const app = iniciar();
+  await app.carregar();
+  await app.ligar();
+  await app.desligar();
+  await app.ligar();
+  assert.equal(app.requisicoes.filter(url => url.endsWith('/2026.json')).length, 1);
+  assert.equal(app.requisicoes.filter(url => url.endsWith('/anos.json')).length, 1);
 });
 
 test('permissão revogada antes do horário cancela o aviso', async () => {
