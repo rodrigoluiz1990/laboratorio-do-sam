@@ -151,8 +151,10 @@ export function validarCalendario(diretorio) {
         }
         let referencia;
         if (evento.ref !== undefined) {
-          const categoriaRef = categoria === 'raid_hour' ? 'raid' : categoria;
-          referencia = catalogo.get(categoriaRef)?.get(evento.ref);
+          // Hora Lendária aceita refs das reides comuns e também de Megas e Sombrosas
+          const bases = categoria === 'raid_hour' ? ['raid', 'raid_mega', 'raid_mega_super', 'raid_shadow'] : [categoria];
+          const categoriaRef = bases.join('/');
+          referencia = bases.map(base => catalogo.get(base)?.get(evento.ref)).find(Boolean);
           if (!texto(evento.ref) || !referencia) registrar(tipo, arquivo, `${campo}.ref`, `Referência não encontrada em ${categoriaRef}: ${JSON.stringify(evento.ref)}.`);
         }
         if (![evento.titulo_alt, evento.titulo, referencia?.titulo].some(texto)) {

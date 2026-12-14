@@ -122,6 +122,7 @@ function inicializarControleCalendario(recarregar) {
 
     // 🔹 1. LIMPA BUSCA GLOBAL
     termoBuscaGlobal = "";
+    dataDestacada = "";
 
     // 🔹 2. LIMPA INPUT
     const inputBusca = document.getElementById("buscaEvento");

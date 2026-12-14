@@ -124,15 +124,15 @@ test('clicar na sugestão navega e renderiza o evento, mantendo filtros e layout
   assert.equal(app.obter('selectAno').value, 2026);
   assert.equal(app.obter('selectMes').value, 5);
   assert.equal(app.obter('buscaEvento').value, 'Encontro de teste');
-  assert.equal(app.executar('termoBuscaGlobal'), 'Encontro de teste');
   assert.equal(app.obter('listboxBusca').style.display, 'none');
   conferirLayout(app, 'linhas');
   assert.equal(app.checkboxes().find(el => el.value === 'raid').checked, false);
-  // O termo da sugestão filtra e destaca o dia; ao editar o texto, o filtro sai sem trocar o mês.
-  assert.equal(app.eventos().length, 1);
+  // A sugestão destaca o dia do evento sem filtrar os demais; ao editar o texto, o destaque sai sem trocar o mês.
+  assert.equal(app.executar('termoBuscaGlobal'), '');
+  assert.ok(app.executar('dataDestacada'));
   assert.ok(app.obter('calendario').children.find(el => el.classList.contains('encontrado')));
   await app.acionar('buscaEvento', 'input', 'Encontr');
-  assert.equal(app.executar('termoBuscaGlobal'), '');
+  assert.equal(app.executar('dataDestacada'), '');
   assert.equal(app.obter('selectAno').value, 2026);
   assert.equal(app.obter('selectMes').value, 5);
   assert.equal(app.eventos().find(el => el.getAttribute('data-categoria') === 'raid').style.display, 'none');

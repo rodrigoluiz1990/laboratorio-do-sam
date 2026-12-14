@@ -255,6 +255,16 @@
     // Abreviações exibidas no rótulo do dia no layout em linhas (sem a linha de dias da semana)
     const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+    // Categorias em que o ícone já identifica o tipo: a célula mostra só o que vem depois de "Rótulo: "
+    const CATEGORIAS_SEM_ROTULO = ['raid', 'raid_hour', 'raid_mega', 'raid_mega_super', 'raid_shadow', 'dynamax', 'gigantamax', 'max_monday', 'spotlights', 'community_day', 'research'];
+
+    function tituloCurto(ev) {
+      const titulo = ev.texto.titulo || '';
+      if (!CATEGORIAS_SEM_ROTULO.includes(ev.categoria)) return titulo;
+      const separador = titulo.indexOf(': ');
+      return separador > 0 ? titulo.slice(separador + 2) : titulo;
+    }
+
     // Monta o card de um evento sem interpretar os dados do JSON como HTML
     function criarElementoEvento(ev) {
       const div = document.createElement('div');
@@ -279,8 +289,13 @@
 
       const titulo = document.createElement('div');
       const strong = document.createElement('strong');
-      strong.textContent = ev.categoria === 'lua_cheia' ? `${ev.texto.titulo} ${ev.texto.horario}` : ev.texto.titulo;
+      strong.textContent = ev.categoria === 'lua_cheia' ? `${ev.texto.titulo} ${ev.texto.horario}` : tituloCurto(ev);
       titulo.appendChild(strong);
+      // O nome completo continua disponível ao passar o mouse e para leitores de tela
+      if (strong.textContent !== ev.texto.titulo) {
+        div.title = ev.texto.titulo;
+        strong.setAttribute('aria-label', ev.texto.titulo);
+      }
       destino.appendChild(titulo);
 
       if (ev.categoria !== 'lua_cheia') {
@@ -300,6 +315,7 @@
 
       const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
       const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+      let celulaDestacada = null;
 
       // Espaços vazios antes do primeiro dia do mês (para alinhar os dias da semana)
       for (let i = 0; i < primeiroDiaSemana; i++) {
@@ -356,7 +372,21 @@
           }
         }
 
+        // Dia do evento escolhido nas sugestões da busca
+        if (dataDestacada === dataStr) {
+          celula.classList.add('encontrado');
+          celulaDestacada = celula;
+        }
+
         container.appendChild(celula);
+      }
+
+      // Leva a página até o dia escolhido na busca (uma vez por escolha)
+      if (celulaDestacada && rolarAteDestaque) {
+        rolarAteDestaque = false;
+        if (typeof celulaDestacada.scrollIntoView === 'function') {
+          celulaDestacada.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }
 
       // Os elementos são recriados a cada navegação; reaplica a seleção atual.

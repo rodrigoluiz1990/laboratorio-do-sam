@@ -10,14 +10,7 @@
     "Twilight Wishes": "Chamados do Crepúsculo",
     "Daydream Destinations": "Destinos dos Sonhos",
     "Pokémon Champions Celebration Event 2026": "Evento de Celebração de Pokémon Champions",
-    "Minior Showers: Geminids 2026": "Chuva de Meteoros: Geminídeas — Minior"
+    "Minior Showers: Geminids 2026": "Chuva de Meteoros: Gemínidas"
   },
-  "ignorar": [
-    {
-      "fonte": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/",
-      "categoria": "raid",
-      "ate": "2026-12-15",
-      "motivo": "Aguardando escala diária"
-    }
-  ]
+  "ignorar": []
 }

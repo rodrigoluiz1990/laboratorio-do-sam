@@ -97,7 +97,7 @@ test('busca resolve refs de qualquer categoria, ignora modelos e lista um item p
   assert.deepEqual(sugestoes(app), ['Mega Teste']);
   assert.equal(app.obter('listboxBusca').children[0].children[0].children[0].src, '../Assets/mega.png');
   await app.acionar('buscaEvento', 'input', 'Ordem');
-  assert.deepEqual(sugestoes(app), ['Ordem futuro próximo', 'Ordem futuro distante', 'Ordem passado recente', 'Ordem passado antigo']);
+  assert.deepEqual(sugestoes(app), ['Ordem futuro distante', 'Ordem futuro próximo', 'Ordem passado recente', 'Ordem passado antigo']);
   // Cada arquivo anual é buscado uma vez, mesmo com calendário e busca usando os dados.
   await app.acionar('btnBuscar', 'click');
   await app.acionar('selectMes', 'change', '1');
@@ -124,7 +124,9 @@ test('sugestões funcionam como combobox pelo teclado', async () => {
   assert.equal(input.getAttribute('aria-activedescendant'), null);
   await app.tecla('ArrowDown');
   await app.tecla('Enter');
-  assert.equal(app.executar('termoBuscaGlobal'), input.value);
+  // Escolher a sugestão leva ao dia do evento sem filtrar o calendário
+  assert.equal(app.executar('termoBuscaGlobal'), '');
+  assert.ok(app.executar('dataDestacada'));
   assert.equal(app.obter('selectMes').value, 5);
   // Enter sem sugestão ativa executa a busca pelo texto digitado.
   await app.acionar('buscaEvento', 'input', 'Raid de teste');

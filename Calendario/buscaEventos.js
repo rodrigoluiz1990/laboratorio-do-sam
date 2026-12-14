@@ -33,9 +33,8 @@ function coletarEventosParaBusca(dados = dadosGlobais) {
       mes: evento.inicio.getMonth(),
     }));
 
-  const proximos = lista.filter(ev => !ev.passado).sort((a, b) => a.inicio - b.inicio);
-  const passados = lista.filter(ev => ev.passado).sort((a, b) => b.inicio - a.inicio);
-  return [...proximos, ...passados];
+  // Sugestões da data mais recente para a mais antiga
+  return lista.sort((a, b) => b.inicio - a.inicio);
 }
 
 // Carrega os dados e monta a lista apenas na primeira busca
@@ -76,8 +75,9 @@ async function executarBusca() {
     return;
   }
 
-  // 👉 vai para o mês da primeira ocorrência (próxima ou, se não houver, a mais recente)
-  irParaEvento(resultados[0], termoBusca);
+  // 👉 vai para o mês da próxima ocorrência ou, se não houver, da mais recente
+  const proximos = resultados.filter(ev => !ev.passado);
+  irParaEvento(proximos.length ? proximos[proximos.length - 1] : resultados[0], termoBusca);
 }
 
 // Evento click do botão Buscar
@@ -108,8 +108,9 @@ inputBusca.addEventListener("input", async () => {
   listbox.scrollTop = 0;
   fecharSugestoes();
 
-  if (termoBuscaGlobal) {
+  if (termoBuscaGlobal || dataDestacada) {
     termoBuscaGlobal = "";
+    dataDestacada = "";
     carregarEvents();
   }
 
@@ -169,11 +170,13 @@ function adicionarSugestoes() {
   sugestoesExibidas = fim;
 }
 
-// A sugestão escolhida passa a ser o termo da busca (filtro e destaque do calendário)
+// A sugestão escolhida leva ao dia do evento e o destaca, sem filtrar os demais eventos
 function selecionarSugestao(ev) {
-  const texto = ev.tituloExibido || ev.titulo;
-  inputBusca.value = texto;
-  irParaEvento(ev, texto);
+  inputBusca.value = ev.tituloExibido || ev.titulo;
+  const i = ev.inicio;
+  dataDestacada = `${i.getFullYear()}-${String(i.getMonth() + 1).padStart(2, "0")}-${String(i.getDate()).padStart(2, "0")}`;
+  rolarAteDestaque = true;
+  irParaEvento(ev, "");
 }
 
 // Marca a sugestão ativa (aria-activedescendant), carregando o próximo lote se preciso

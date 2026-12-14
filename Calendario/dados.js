@@ -8,6 +8,8 @@
 var dataAtual = new Date();    // Mês exibido (sempre no dia 1)
 dataAtual.setDate(1);
 var termoBuscaGlobal = "";     // Termo que filtra e destaca os eventos do calendário
+var dataDestacada = "";        // Dia (AAAA-MM-DD) da sugestão escolhida, destacado sem filtrar
+var rolarAteDestaque = false;  // Rola a página até o dia destacado na próxima renderização
 
 let events = {};          // Eventos organizados por data (YYYY-MM-DD)
 let dadosGlobais = {};    // JSON completo para busca global
@@ -249,13 +251,20 @@ function buscarPorRef(lista, ref) {
   return null;
 }
 
-// Resolve a ref de um registro em raids.json: raid_hour usa a base "raid";
+// Bases consultadas por uma Hora Lendária: as reides comuns e, depois, Megas e Sombrosas.
+const BASES_RAID_HOUR = ["raid", "raid_mega", "raid_mega_super", "raid_shadow"];
+
+// Resolve a ref de um registro em raids.json: raid_hour procura nas BASES_RAID_HOUR;
 // as demais categorias (raid_mega, dynamax...) usam a lista de mesmo nome.
 // Sem ref devolve o próprio registro; com ref inexistente, null.
 function resolverRefRegistro(registro, categoria, raidsData) {
   if (!registro?.ref) return registro;
-  const base = categoria === "raid_hour" ? "raid" : categoria;
-  return buscarPorRef(raidsData?.[base], registro.ref);
+  const bases = categoria === "raid_hour" ? BASES_RAID_HOUR : [categoria];
+  for (const base of bases) {
+    const encontrado = buscarPorRef(raidsData?.[base], registro.ref);
+    if (encontrado) return encontrado;
+  }
+  return null;
 }
 
 // Texto (minúsculo) comparado com o termo buscado: títulos, categoria e apelidos.

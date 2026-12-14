@@ -80,7 +80,7 @@ test('horas lendárias de Mega Latias e Mega Latios aparecem no calendário', as
     const evento = eventos.find(ev => ev.texto.titulo === `Hora Lendária: Mega ${nome}`);
     assert.ok(evento, `Evento de ${nome} ausente`);
     assert.equal(evento.categoria, 'raid_hour');
-    assert.equal(evento.link, `https://pokebattler.com/raids/${nome.toUpperCase()}_MEGA`);
+    assert.equal(evento.link, `https://www.pokebattler.com/raids/${nome.toUpperCase()}_MEGA`);
     assert.match(evento.texto.horario, /18:00.*19:00/);
   }
 });
