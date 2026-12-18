@@ -1,4 +1,225 @@
 {
   "versao": 1,
-  "eventos": {}
+  "eventos": {
+    "[\"leekduck\",\"2026-12-11-minior-showers-geminids-2026\",\"events\",\"\"]": {
+      "identidade": "[\"events\",\"Chuva de Meteoros: Gemínidas\",\"2026-12-11T17:00:00\",\"2026-12-16T23:59:00\"]",
+      "linkFonte": "https://leekduck.com/events/minior-showers-geminids-2026/",
+      "linkGerenciado": "https://pokemongohub.net/post/guide/minior-showers/"
+    },
+    "[\"leekduck\",\"2026-12-01-pokemonspotlighthour2026-12-17\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Bergmite\",\"2026-12-17T18:00:00\",\"2026-12-17T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2026-12-17/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2026-12-17/"
+    },
+    "[\"leekduck\",\"max-mondays-2026-12-21\",\"max_monday\",\"\"]": {
+      "identidade": "[\"max_monday\",\"Segundas Max: Sandshrew de Alola\",\"2026-12-21T06:00:00\",\"2026-12-21T21:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/max-mondays-2026-12-21/",
+      "linkGerenciado": "https://www.pokebattler.com/max/DYNAMAX_SANDSHREW_ALOLA_FORM"
+    },
+    "[\"leekduck\",\"ho-oh-in-5-star-raid-battles-december-2026\",\"raid\",\"raid_ho_oh\"]": {
+      "identidade": "[\"raid\",\"raid_ho_oh\",\"2026-12-16T06:00:00\",\"2026-12-22T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/ho-oh-in-5-star-raid-battles-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"mega-skarmory-in-mega-raids-december-2026\",\"raid_mega\",\"mega_skarmory\"]": {
+      "identidade": "[\"raid_mega\",\"mega_skarmory\",\"2026-12-16T06:00:00\",\"2026-12-22T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20261223\",\"raid_hour\",\"raid_lugia\"]": {
+      "identidade": "[\"raid_hour\",\"raid_lugia\",\"2026-12-23T18:00:00\",\"2026-12-23T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20261223/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"pokemonspotlighthour2026-12-24\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Delibird\",\"2026-12-24T18:00:00\",\"2026-12-24T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/"
+    },
+    "[\"leekduck\",\"max-mondays-2026-12-28\",\"max_monday\",\"\"]": {
+      "identidade": "[\"max_monday\",\"Segundas Max: Magikarp\",\"2026-12-28T06:00:00\",\"2026-12-28T21:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/max-mondays-2026-12-28/",
+      "linkGerenciado": "https://www.pokebattler.com/max/DYNAMAX_MAGIKARP"
+    },
+    "[\"leekduck\",\"lugia-in-5-star-raid-battles-december-2026\",\"raid\",\"raid_lugia\"]": {
+      "identidade": "[\"raid\",\"raid_lugia\",\"2026-12-23T06:00:00\",\"2026-12-29T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/lugia-in-5-star-raid-battles-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"mega-glalie-in-mega-raids-december-2026\",\"raid_mega\",\"mega_glalie\"]": {
+      "identidade": "[\"raid_mega\",\"mega_glalie\",\"2026-12-23T06:00:00\",\"2026-12-29T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-glalie-in-mega-raids-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20261230\",\"raid_hour\",\"raid_tornadus_therian\"]": {
+      "identidade": "[\"raid_hour\",\"raid_tornadus_therian\",\"2026-12-30T18:00:00\",\"2026-12-30T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20261230/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20261230\",\"raid_hour\",\"raid_thundurus_therian\"]": {
+      "identidade": "[\"raid_hour\",\"raid_thundurus_therian\",\"2026-12-30T18:00:00\",\"2026-12-30T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20261230/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20261230\",\"raid_hour\",\"raid_landorus_therian\"]": {
+      "identidade": "[\"raid_hour\",\"raid_landorus_therian\",\"2026-12-30T18:00:00\",\"2026-12-30T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20261230/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"pokemonspotlighthour2026-12-31\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Plusle e Minun\",\"2026-12-31T18:00:00\",\"2026-12-31T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2026-12-31/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2026-12-31/"
+    },
+    "[\"leekduck\",\"max-mondays-2027-01-04\",\"max_monday\",\"\"]": {
+      "identidade": "[\"max_monday\",\"Segundas Max: Roggenrola\",\"2027-01-04T06:00:00\",\"2027-01-04T21:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/max-mondays-2027-01-04/",
+      "linkGerenciado": "https://leekduck.com/events/max-mondays-2027-01-04/"
+    },
+    "[\"leekduck\",\"go-pass-december-2026\",\"go_pass\",\"\"]": {
+      "identidade": "[\"go_pass\",\"Passe Go: Dezembro\",\"2026-12-01T10:00:00\",\"2027-01-05T10:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/go-pass-december-2026/",
+      "linkGerenciado": "https://pokemongo.com/pt-BR/news/go-pass-december-2026"
+    },
+    "[\"leekduck\",\"shadow-dialga-in-shadow-raids-december-2026\",\"raid_shadow\",\"shadow_dialga\"]": {
+      "identidade": "[\"raid_shadow\",\"shadow_dialga\",\"2026-12-02T06:00:00\",\"2027-01-05T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/shadow-dialga-in-shadow-raids-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"mega-falinks-in-mega-raids-december-2026\",\"raid_mega\",\"mega_falinks\"]": {
+      "identidade": "[\"raid_mega\",\"mega_falinks\",\"2026-12-30T06:00:00\",\"2027-01-05T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-falinks-in-mega-raids-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026\",\"raid\",\"raid_tornadus_therian\"]": {
+      "identidade": "[\"raid\",\"raid_tornadus_therian\",\"2026-12-30T06:00:00\",\"2027-01-05T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026\",\"raid\",\"raid_thundurus_therian\"]": {
+      "identidade": "[\"raid\",\"raid_thundurus_therian\",\"2026-12-30T06:00:00\",\"2027-01-05T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026\",\"raid\",\"raid_landorus_therian\"]": {
+      "identidade": "[\"raid\",\"raid_landorus_therian\",\"2026-12-30T06:00:00\",\"2027-01-05T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20270106\",\"raid_hour\",\"raid_latios\"]": {
+      "identidade": "[\"raid_hour\",\"raid_latios\",\"2027-01-06T18:00:00\",\"2027-01-06T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20270106/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"pokemonspotlighthour2027-01-07\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Machop\",\"2027-01-07T18:00:00\",\"2027-01-07T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2027-01-07/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2027-01-07/"
+    },
+    "[\"leekduck\",\"max-mondays-2027-01-11\",\"max_monday\",\"\"]": {
+      "identidade": "[\"max_monday\",\"Segundas Max: Slowpoke\",\"2027-01-11T06:00:00\",\"2027-01-11T21:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/max-mondays-2027-01-11/",
+      "linkGerenciado": "https://leekduck.com/events/max-mondays-2027-01-11/"
+    },
+    "[\"leekduck\",\"mega-latios-in-mega-raids-january-2027\",\"raid_mega\",\"mega_latios\"]": {
+      "identidade": "[\"raid_mega\",\"mega_latios\",\"2027-01-06T06:00:00\",\"2027-01-12T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-latios-in-mega-raids-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20270113\",\"raid_hour\",\"raid_latias\"]": {
+      "identidade": "[\"raid_hour\",\"raid_latias\",\"2027-01-13T18:00:00\",\"2027-01-13T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20270113/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"pokemonspotlighthour2027-01-14\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Shroomish\",\"2027-01-14T18:00:00\",\"2027-01-14T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2027-01-14/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2027-01-14/"
+    },
+    "[\"leekduck\",\"max-mondays-2027-01-18\",\"max_monday\",\"\"]": {
+      "identidade": "[\"max_monday\",\"Segundas Max: Mareanie\",\"2027-01-18T06:00:00\",\"2027-01-18T21:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/max-mondays-2027-01-18/",
+      "linkGerenciado": "https://leekduck.com/events/max-mondays-2027-01-18/"
+    },
+    "[\"leekduck\",\"mega-latias-in-mega-raids-january-2027\",\"raid_mega\",\"mega_latias\"]": {
+      "identidade": "[\"raid_mega\",\"mega_latias\",\"2027-01-13T06:00:00\",\"2027-01-19T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-latias-in-mega-raids-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20270120\",\"raid_hour\",\"raid_raikou\"]": {
+      "identidade": "[\"raid_hour\",\"raid_raikou\",\"2027-01-20T18:00:00\",\"2027-01-20T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20270120/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20270120\",\"raid_hour\",\"raid_entei\"]": {
+      "identidade": "[\"raid_hour\",\"raid_entei\",\"2027-01-20T18:00:00\",\"2027-01-20T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20270120/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20270120\",\"raid_hour\",\"raid_suicune\"]": {
+      "identidade": "[\"raid_hour\",\"raid_suicune\",\"2027-01-20T18:00:00\",\"2027-01-20T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20270120/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"pokemonspotlighthour2027-01-21\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Goldeen, Remoraid e Finneon\",\"2027-01-21T18:00:00\",\"2027-01-21T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2027-01-21/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2027-01-21/"
+    },
+    "[\"leekduck\",\"max-mondays-2027-01-25\",\"max_monday\",\"\"]": {
+      "identidade": "[\"max_monday\",\"Segundas Max: Trapinch\",\"2027-01-25T06:00:00\",\"2027-01-25T21:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/max-mondays-2027-01-25/",
+      "linkGerenciado": "https://leekduck.com/events/max-mondays-2027-01-25/"
+    },
+    "[\"leekduck\",\"mega-mawile-in-mega-raids-january-2027\",\"raid_mega\",\"mega_mawile\"]": {
+      "identidade": "[\"raid_mega\",\"mega_mawile\",\"2027-01-20T06:00:00\",\"2027-01-26T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-mawile-in-mega-raids-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raikou-entei-suicune-in-5-star-raid-battles-january-2027\",\"raid\",\"raid_raikou\"]": {
+      "identidade": "[\"raid\",\"raid_raikou\",\"2027-01-20T06:00:00\",\"2027-01-26T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raikou-entei-suicune-in-5-star-raid-battles-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raikou-entei-suicune-in-5-star-raid-battles-january-2027\",\"raid\",\"raid_entei\"]": {
+      "identidade": "[\"raid\",\"raid_entei\",\"2027-01-20T06:00:00\",\"2027-01-26T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raikou-entei-suicune-in-5-star-raid-battles-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raikou-entei-suicune-in-5-star-raid-battles-january-2027\",\"raid\",\"raid_suicune\"]": {
+      "identidade": "[\"raid\",\"raid_suicune\",\"2027-01-20T06:00:00\",\"2027-01-26T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raikou-entei-suicune-in-5-star-raid-battles-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"raidhour20270127\",\"raid_hour\",\"raid_reshiram\"]": {
+      "identidade": "[\"raid_hour\",\"raid_reshiram\",\"2027-01-27T18:00:00\",\"2027-01-27T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/raidhour20270127/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"pokemonspotlighthour2027-01-28\",\"spotlights\",\"\"]": {
+      "identidade": "[\"spotlights\",\"Hora do Holofote: Stunky\",\"2027-01-28T18:00:00\",\"2027-01-28T19:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/pokemonspotlighthour2027-01-28/",
+      "linkGerenciado": "https://leekduck.com/events/pokemonspotlighthour2027-01-28/"
+    },
+    "[\"leekduck\",\"shadow-palkia-in-shadow-raids-january-2027\",\"raid_shadow\",\"shadow_palkia\"]": {
+      "identidade": "[\"raid_shadow\",\"shadow_palkia\",\"2027-01-06T06:00:00\",\"2027-02-02T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/shadow-palkia-in-shadow-raids-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"mega-steelix-in-mega-raids-january-2027\",\"raid_mega\",\"mega_steelix\"]": {
+      "identidade": "[\"raid_mega\",\"mega_steelix\",\"2027-01-27T06:00:00\",\"2027-02-02T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/mega-steelix-in-mega-raids-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"reshiram-in-5-star-raid-battles-january-2027\",\"raid\",\"raid_reshiram\"]": {
+      "identidade": "[\"raid\",\"raid_reshiram\",\"2027-01-27T06:00:00\",\"2027-02-02T22:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/reshiram-in-5-star-raid-battles-january-2027/",
+      "linkGerenciado": null
+    },
+    "[\"leekduck\",\"season-25-daydream-destinations\",\"season\",\"\"]": {
+      "identidade": "[\"season\",\"Destinos dos Sonhos\",\"2026-12-01T10:00:00\",\"2027-03-01T10:00:00\"]",
+      "linkFonte": "https://leekduck.com/events/season-25-daydream-destinations/",
+      "linkGerenciado": "https://pokemongo.com/pt-BR/seasons"
+    }
+  }
 }
