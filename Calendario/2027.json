@@ -27,13 +27,42 @@
       {"titulo":"Dia da Comunidade:","inicio":"2027-01-16T14:00:00","fim":"2027-01-16T17:00:00","link":"https://leekduck.com/events/january-communityday2027/"},
       {"titulo":"Dia da Comunidade Clássico:","inicio":"2027-01-02T14:00:00","fim":"2027-01-02T17:00:00","link":"https://leekduck.com/events/january-communitydayclassic2027/"}
     ],
-    "raid": [],
-    "raid_hour": [],
-    "raid_mega": [],
-    "raid_shadow": [],
+    "raid": [
+      {"ref":"raid_reshiram","inicio":"2027-01-27T06:00:00","fim":"2027-02-02T22:00:00"},
+      {"ref":"raid_raikou","inicio":"2027-01-20T06:00:00","fim":"2027-01-26T22:00:00"},
+      {"ref":"raid_entei","inicio":"2027-01-20T06:00:00","fim":"2027-01-26T22:00:00"},
+      {"ref":"raid_suicune","inicio":"2027-01-20T06:00:00","fim":"2027-01-26T22:00:00"}
+    ],
+    "raid_hour": [
+      {"ref":"raid_reshiram","inicio":"2027-01-27T18:00:00","fim":"2027-01-27T19:00:00","titulo_alt":"Hora Lendária: Reshiram"},
+      {"ref":"raid_raikou","inicio":"2027-01-20T18:00:00","fim":"2027-01-20T19:00:00","titulo_alt":"Hora Lendária: Raikou"},
+      {"ref":"raid_entei","inicio":"2027-01-20T18:00:00","fim":"2027-01-20T19:00:00","titulo_alt":"Hora Lendária: Entei"},
+      {"ref":"raid_suicune","inicio":"2027-01-20T18:00:00","fim":"2027-01-20T19:00:00","titulo_alt":"Hora Lendária: Suicune"},
+      {"ref":"raid_latias","inicio":"2027-01-13T18:00:00","fim":"2027-01-13T19:00:00","titulo_alt":"Hora Lendária: Latias"},
+      {"ref":"raid_latios","inicio":"2027-01-06T18:00:00","fim":"2027-01-06T19:00:00","titulo_alt":"Hora Lendária: Latios"}
+    ],
+    "raid_mega": [
+      {"ref":"mega_steelix","inicio":"2027-01-27T06:00:00","fim":"2027-02-02T22:00:00"},
+      {"ref":"mega_mawile","inicio":"2027-01-20T06:00:00","fim":"2027-01-26T22:00:00"},
+      {"ref":"mega_latias","inicio":"2027-01-13T06:00:00","fim":"2027-01-19T22:00:00"},
+      {"ref":"mega_latios","inicio":"2027-01-06T06:00:00","fim":"2027-01-12T22:00:00"}
+    ],
+    "raid_shadow": [
+      {"ref":"shadow_palkia","inicio":"2027-01-06T06:00:00","fim":"2027-02-02T22:00:00"}
+    ],
     "dynamax": [],
     "gigantamax": [],
-    "max_monday": [],
-    "spotlights": []
+    "max_monday": [
+      {"titulo":"Segundas Max: Trapinch","inicio":"2027-01-25T06:00:00","fim":"2027-01-25T21:00:00","link":"https://leekduck.com/events/max-mondays-2027-01-25/"},
+      {"titulo":"Segundas Max: Mareanie","inicio":"2027-01-18T06:00:00","fim":"2027-01-18T21:00:00","link":"https://leekduck.com/events/max-mondays-2027-01-18/"},
+      {"titulo":"Segundas Max: Slowpoke","inicio":"2027-01-11T06:00:00","fim":"2027-01-11T21:00:00","link":"https://leekduck.com/events/max-mondays-2027-01-11/"},
+      {"titulo":"Segundas Max: Roggenrola","inicio":"2027-01-04T06:00:00","fim":"2027-01-04T21:00:00","link":"https://leekduck.com/events/max-mondays-2027-01-04/"}
+    ],
+    "spotlights": [
+      {"titulo":"Hora do Holofote: Stunky","inicio":"2027-01-28T18:00:00","fim":"2027-01-28T19:00:00","link":"https://leekduck.com/events/pokemonspotlighthour2027-01-28/"},
+      {"titulo":"Hora do Holofote: Goldeen, Remoraid e Finneon","inicio":"2027-01-21T18:00:00","fim":"2027-01-21T19:00:00","link":"https://leekduck.com/events/pokemonspotlighthour2027-01-21/"},
+      {"titulo":"Hora do Holofote: Shroomish","inicio":"2027-01-14T18:00:00","fim":"2027-01-14T19:00:00","link":"https://leekduck.com/events/pokemonspotlighthour2027-01-14/"},
+      {"titulo":"Hora do Holofote: Machop","inicio":"2027-01-07T18:00:00","fim":"2027-01-07T19:00:00","link":"https://leekduck.com/events/pokemonspotlighthour2027-01-07/"}
+    ]
   }
 }
